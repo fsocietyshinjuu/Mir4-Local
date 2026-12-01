@@ -264,3 +264,10 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .pub-preview-lines { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .backup-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* ---------- Badge zoom ---------- */
+.badge-dialog-body img { image-rendering: pixelated; }
+.badge-dialog-body img[data-zoom="2"] { width: 512px; height: 512px; max-width: none; max-height: none; }
+.badge-dialog-body img[data-zoom="4"] { width: 1024px; height: 1024px; max-width: none; max-height: none; }
+.zoom-controls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 0 14px; }
+.zoom-controls span { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }

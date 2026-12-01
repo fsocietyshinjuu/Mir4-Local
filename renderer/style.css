@@ -347,8 +347,15 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .topbar { display: flex; justify-content: flex-end; padding: 8px 12px 0; position: relative; z-index: 40; }
 .profile-menu { position: relative; }
 .profile-btn { width: 34px; height: 34px; }
-.profile-dropdown { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; max-width: calc(100vw - 24px); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 10px; z-index: 50; }
-.profile-info { display: grid; gap: 4px; }
+.profile-dropdown { position: static; width: 300px; max-width: calc(100vw - 24px); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 12px; }
+.profile-info { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
 .profile-info .ign { font-size: 15px; font-weight: 750; }
 .profile-info .meta { color: var(--muted); font-size: 12.5px; }
-.profile-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.profile-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+
+/* ---------- Badge zoom ---------- */
+.badge-dialog-body img { image-rendering: pixelated; }
+.badge-dialog-body img[data-zoom="2"] { width: 512px; height: 512px; max-width: none; max-height: none; }
+.badge-dialog-body img[data-zoom="4"] { width: 1024px; height: 1024px; max-width: none; max-height: none; }
+.zoom-controls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 0 14px; }
+.zoom-controls span { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }

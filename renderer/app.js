@@ -791,6 +791,9 @@ function openBadgeDialog(c, label) {
   $('#badge-dialog-name').textContent = label || '';
   const full = $('#badge-open-full');
   if (src) { full.hidden = false; full.href = src; } else { full.hidden = true; full.removeAttribute('href'); }
+  const zoomLevel = $('#badge-zoom-level');
+  const resetZoom = () => { img.dataset.zoom = '1'; if (zoomLevel) zoomLevel.textContent = '1×'; };
+  resetZoom();
   img.onerror = () => { img.hidden = true; empty.hidden = false; };
   if (src) {
     img.hidden = true;
@@ -1014,6 +1017,28 @@ $('#char-form').addEventListener('submit', (e) => {
 $('#c-cancel').addEventListener('click', () => dlg.close());
 $('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
 $('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+const badgeZoomIn = $('#badge-zoom-in');
+const badgeZoomOut = $('#badge-zoom-out');
+const badgeFullscreen = $('#badge-fullscreen');
+function badgeZoom(factor) {
+  const img = $('#badge-dialog-img');
+  const lvl = $('#badge-zoom-level');
+  const cur = Number(img.dataset.zoom || 1);
+  const next = Math.min(4, Math.max(1, (cur === 1 && factor > 1) ? 2 : cur * factor));
+  // simpler: step through 1,2,4
+  const steps = [1, 2, 4];
+  const idx = steps.indexOf(cur);
+  const ni = Math.min(steps.length - 1, Math.max(0, idx + (factor > 1 ? 1 : -1)));
+  img.dataset.zoom = String(steps[ni]);
+  if (lvl) lvl.textContent = steps[ni] + '×';
+}
+if (badgeZoomIn) badgeZoomIn.addEventListener('click', () => badgeZoom(2));
+if (badgeZoomOut) badgeZoomOut.addEventListener('click', () => badgeZoom(0.5));
+if (badgeFullscreen) badgeFullscreen.addEventListener('click', () => {
+  const body = document.querySelector('.badge-dialog-body');
+  if (body && body.requestFullscreen) body.requestFullscreen().catch(() => {});
+});
 
 const profileBtn = $('#profile-btn');
 const profileDd = $('#profile-dropdown');

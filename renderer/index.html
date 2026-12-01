@@ -302,11 +302,20 @@
   <dialog id="badge-dialog" class="badge-dialog" aria-labelledby="badge-dialog-title">
     <div class="badge-dialog-head">
       <h2 id="badge-dialog-title" data-i18n="cr.badgeImage"></h2>
-      <div class="row-actions">\n        <a class="btn small" id="badge-open-full" href="#" target="_blank" rel="noopener noreferrer" data-i18n="cr.openFull"></a>\n        <button type="button" class="btn icon" id="badge-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>\n      </div>
+      <div class="row-actions">
+        <a class="btn small" id="badge-open-full" href="#" target="_blank" rel="noopener noreferrer" data-i18n="cr.openFull"></a>
+        <button type="button" class="btn icon" id="badge-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>
+      </div>
     </div>
     <div class="badge-dialog-body">
-      <img id="badge-dialog-img" alt="" />
+      <img id="badge-dialog-img" alt="" data-zoom="1" />
       <div id="badge-dialog-empty" class="empty" hidden><p data-i18n="cr.noImageModal"></p></div>
+    </div>
+    <div class="zoom-controls">
+      <button type="button" class="btn small" id="badge-zoom-out" aria-label="Zoom out">−</button>
+      <span id="badge-zoom-level">1×</span>
+      <button type="button" class="btn small" id="badge-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="btn small" id="badge-fullscreen" data-i18n="cr.fullscreen">Full screen</button>
     </div>
     <div class="sub" id="badge-dialog-name"></div>
   </dialog>
