@@ -658,20 +658,20 @@ function renderUpcoming() {
   const now = Date.now(), off = zoneOffset();
   const items = [];
   for (const b of worldBosses) {
-    const at = nextSchedule(b.schedule, off, now);
-    if (!isFinite(at)) continue;
+    const active = activeWindow(b.schedule, off, now);
+    if (!active) continue;
     items.push({ kind: t('nav.worldBoss'), name: trText(b, 'name', b.name),
       where: [trText(b, 'map', b.map), trText(b, 'area', b.area)].filter(Boolean).join(', '),
-      schedule: b.schedule, at });
+      schedule: b.schedule, at: active.start, active: true, end: active.end });
   }
   for (const e of events) {
     const schedule = collectSchedule(e.schedule, ...(e.areas || []).map((a) => a.schedule));
-    const at = nextSchedule(schedule, off, now);
-    if (!isFinite(at)) continue;
+    const active = activeWindow(schedule, off, now);
+    if (!active) continue;
     const first = (e.areas || [])[0] || {};
     items.push({ kind: t('nav.events'), name: trText(e, 'name', e.name),
       where: [...new Set([trText(e, 'map', e.map), trText(first, 'map', first.map), trText(first, 'area', first.area)].filter(Boolean))].join(', '),
-      schedule, at });
+      schedule, at: active.start, active: true, end: active.end });
   }
   items.sort((a, b) => a.at - b.at);
   const top = items.slice(0, 6);
@@ -732,7 +732,7 @@ function renderHome() {
   $('#next-scope').textContent = missions.length
     ? (allDone ? t('h.nextAllDone') : favorites ? t('h.nextFavs') : t('h.nextAll')) : '';
   renderUpcoming();
-  renderCharCard();
+
   tick();
 }
 
@@ -789,6 +789,8 @@ function openBadgeDialog(c, label) {
   const empty = $('#badge-dialog-empty');
   const src = safeImageUrl(c.badgeImage);
   $('#badge-dialog-name').textContent = label || '';
+  const full = $('#badge-open-full');
+  if (src) { full.hidden = false; full.href = src; } else { full.hidden = true; full.removeAttribute('href'); }
   img.onerror = () => { img.hidden = true; empty.hidden = false; };
   if (src) {
     img.hidden = true;
@@ -894,12 +896,33 @@ function renderCharSelect() {
   opts.push(h('option', { value: '__add' }, t('c.addOpt')));
   els.charSel.replaceChildren(...opts);
   els.charSel.value = state.characters.some((c) => c.id === state.activeId) ? state.activeId : '';
+  renderProfileMenu();
+}
+
+function renderProfileMenu() {
+  const info = $('#profile-info');
+  if (!info) return;
+  const ch = state.characters.find((c) => c.id === state.activeId);
+  info.replaceChildren(ch
+    ? h('div', {},
+        h('div', { class: 'ign' }, ch.ign),
+        h('div', { class: 'meta' }, [ch.cls, ch.server, ch.alliance].filter(Boolean).join(' · ')),
+        h('div', { class: 'meta' }, (ch.clan ? `${t('c.clan')}: ${ch.clan}` : t('c.none')) + ` · ${t('f.favorites')}: ${Object.keys(ch.favorites || {}).length}`))
+    : h('div', { class: 'meta' }, t('c.empty')));
+  const sel = $('#profile-char-select');
+  if (!sel) return;
+  const opts = state.characters.map((c) => h('option', { value: c.id }, `${c.ign} (${c.cls})`));
+  if (!opts.length) opts.push(h('option', { value: '' }, t('c.noChar')));
+  opts.push(h('option', { value: '__add' }, t('c.addOpt')));
+  sel.replaceChildren(...opts);
+  sel.value = state.characters.some((c) => c.id === state.activeId) ? state.activeId : '';
 }
 
 function setActive(id) {
   state.activeId = id;
   saveState();
   renderCharSelect();
+  renderProfileMenu();
   renderCharacters();
   render();
   renderHome();
@@ -991,6 +1014,31 @@ $('#char-form').addEventListener('submit', (e) => {
 $('#c-cancel').addEventListener('click', () => dlg.close());
 $('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
 $('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+const profileBtn = $('#profile-btn');
+const profileDd = $('#profile-dropdown');
+if (profileBtn && profileDd) {
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    profileDd.hidden = !profileDd.hidden;
+    profileBtn.setAttribute('aria-expanded', String(!profileDd.hidden));
+  });
+  profileDd.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', () => {
+    if (!profileDd.hidden) { profileDd.hidden = true; profileBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  const profileSel = $('#profile-char-select');
+  if (profileSel) profileSel.addEventListener('change', (e) => {
+    const id = e.target.value;
+    if (id === '__add') { renderProfileMenu(); openCharDialog(null); return; }
+    if (id) setActive(id);
+    renderProfileMenu();
+  });
+  const manageBtn = $('#profile-manage');
+  if (manageBtn) manageBtn.addEventListener('click', () => { profileDd.hidden = true; profileBtn.setAttribute('aria-expanded', 'false'); showView('characters'); });
+  const addBtn = $('#profile-add');
+  if (addBtn) addBtn.addEventListener('click', () => { profileDd.hidden = true; profileBtn.setAttribute('aria-expanded', 'false'); openCharDialog(null); });
+}
 $('#add-char-btn').addEventListener('click', () => openCharDialog(null));
 $('#char-empty-btn').addEventListener('click', () => openCharDialog(null));
 els.charSel.addEventListener('change', () => {
@@ -1460,6 +1508,7 @@ applyCollapsed();
 syncThemeBtn();
 syncControls();
 renderCharSelect();
+renderProfileMenu();
 renderCharacters();
 buildSettings();
 render();

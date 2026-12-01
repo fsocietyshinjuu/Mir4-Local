@@ -762,6 +762,8 @@ function openBadgePreview(rec, label) {
   const src = String(rec && rec.badgeImage || '').trim();
   const safe = /^https:\/\//i.test(src) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(src);
   $('#badge-dialog-name').textContent = label || '';
+  const full = $('#badge-open-full');
+  if (safe) { full.hidden = false; full.href = src; } else { full.hidden = true; full.removeAttribute('href'); }
   img.onerror = () => { img.hidden = true; empty.hidden = false; };
   if (safe) {
     img.hidden = true;

@@ -65,6 +65,22 @@
         <button type="button" class="btn icon" id="dismiss-btn" data-i18n-attr="aria-label:u.dismiss;title:u.dismiss" hidden><i data-icon="x"></i></button>
       </section>
 
+      <div class="topbar">
+        <div class="profile-menu" id="profile-menu">
+          <button type="button" class="btn icon profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="title:nav.characters;aria-label:nav.characters"><i data-icon="user"></i></button>
+          <div class="profile-dropdown" id="profile-dropdown" hidden>
+            <div class="profile-info" id="profile-info"></div>
+            <label class="fld"><span class="flabel" data-i18n="tr.character"></span>
+              <select id="profile-char-select" class="field" data-i18n-attr="aria-label:tr.character"></select>
+            </label>
+            <div class="profile-actions">
+              <button type="button" class="btn small" id="profile-manage" data-i18n="h.manage"></button>
+              <button type="button" class="btn small primary" id="profile-add"><i data-icon="plus"></i><span data-i18n="c.add"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <main class="view" id="view-home">
         <div class="view-head">
           <div>
@@ -93,7 +109,7 @@
             </div>
             <div class="panel-foot"><button type="button" class="btn" id="home-open" data-i18n="h.viewAll"></button></div>
           </section>
-          <aside class="panel" id="char-card"></aside>
+
         </div>
 
         <section class="panel home-extra">
@@ -286,7 +302,7 @@
   <dialog id="badge-dialog" class="badge-dialog" aria-labelledby="badge-dialog-title">
     <div class="badge-dialog-head">
       <h2 id="badge-dialog-title" data-i18n="cr.badgeImage"></h2>
-      <button type="button" class="btn icon" id="badge-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>
+      <div class="row-actions">\n        <a class="btn small" id="badge-open-full" href="#" target="_blank" rel="noopener noreferrer" data-i18n="cr.openFull"></a>\n        <button type="button" class="btn icon" id="badge-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>\n      </div>
     </div>
     <div class="badge-dialog-body">
       <img id="badge-dialog-img" alt="" />
