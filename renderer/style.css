@@ -347,7 +347,7 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .topbar { display: flex; justify-content: flex-end; padding: 8px 12px 0; position: relative; z-index: 40; }
 .profile-menu { position: relative; }
 .profile-btn { width: 34px; height: 34px; }
-.profile-dropdown { position: static; width: 300px; max-width: calc(100vw - 24px); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 12px; }
+.profile-dropdown { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; max-width: calc(100vw - 24px); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); display: grid; gap: 12px; z-index: 50; }
 .profile-info { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
 .profile-info .ign { font-size: 15px; font-weight: 750; }
 .profile-info .meta { color: var(--muted); font-size: 12.5px; }
