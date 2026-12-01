@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-26T18:28:24.701Z",
+  "updatedAt": "2026-12-01T14:40:57.355Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2827,7 +2827,64 @@
       ]
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "id": "mx4t04vytmro3w",
+      "name": "Domination Server",
+      "map": "Domination",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "09:00"
+          ],
+          "endTime": "13:00"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "15:00"
+          ],
+          "endTime": "19:00"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "21:00"
+          ],
+          "endTime": "01:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx4t0sq6t5hbm7",
+      "name": "Valley War",
+      "map": "",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            3
+          ],
+          "times": [
+            "22:00"
+          ],
+          "endTime": "23:00"
+        }
+      ],
+      "areas": []
+    }
+  ],
   "crafting": [
     {
       "id": "mwxvnv8k48i4u4",
