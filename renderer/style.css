@@ -286,6 +286,17 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .tutorial-link { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-strong); text-decoration: none; }
 .tutorial-link:hover { text-decoration: underline; }
 .tutorial-link svg { width: 14px; height: 14px; }
+.sched-line .times.window { color: var(--accent-strong); font-weight: 650; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent-strong); font: inherit; text-align: left; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.badge-thumb { padding: 0; border: 0; background: none; line-height: 0; cursor: zoom-in; }
+.badge-thumb:hover .badge-img { border-color: var(--accent); }
+.badge-dialog { width: 360px; }
+.badge-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.badge-dialog-head h2 { margin: 0; font-size: 17px; }
+.badge-dialog-body { display: grid; place-items: center; min-height: 180px; margin: 16px 0 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.badge-dialog-body img { max-width: 100%; max-height: 300px; object-fit: contain; }
+.badge-dialog-body .empty { padding: 20px; }
 .upcoming-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 16px; border-top: 1px solid var(--line); }
 .upcoming-row .kind { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .upcoming-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

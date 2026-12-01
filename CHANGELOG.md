@@ -2,6 +2,12 @@
 
 All notable changes to Mir4Local. The newest version is first.
 
+## Unreleased
+
+- Clicking a summon badge name (or its thumbnail) in **Crafting** now opens a modal with the full badge image.
+- Event schedules can now use a limited-time window such as `Wed 22:00–23:00`; the countdown shows **Live now** with the end time while the window is open, and windows crossing midnight roll over correctly.
+- The Admin app now edits and validates limited-time windows, shows them in tables and the dashboard, and previews badge images in-app instead of opening the raw URL.
+
 ## 1.1.0
 
 ### Added

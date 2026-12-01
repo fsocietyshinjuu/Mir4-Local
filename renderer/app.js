@@ -80,8 +80,15 @@ function cleanSchedule(schedule, warn) {
       if (!parseClock(tm)) { warn(); return false; }
       return true;
     }))];
+    let endTime = '';
+    if (e.endTime != null || e.end != null) {
+      endTime = String(e.endTime ?? e.end).trim();
+      if (!parseClock(endTime)) { warn(); endTime = ''; }
+    }
     if (!days.length || !times.length) { warn(); return null; }
-    return { days, times };
+    const rec = { days, times };
+    if (endTime) rec.endTime = endTime;
+    return rec;
   }).filter(Boolean);
 }
 
@@ -249,23 +256,40 @@ function parseClock(s) {
   return { h: hh === 24 ? 0 : hh, m: mm, nextDay: hh === 24 ? 1 : 0 };
 }
 function scheduleParts(schedule) {
-  return (Array.isArray(schedule) ? schedule : []).map((e) => ({
-    days: Array.isArray(e.days) ? e.days : (e.day != null ? [e.day] : []),
-    times: Array.isArray(e.times) ? e.times : (e.time != null ? [e.time] : []),
-  })).filter((e) => e.days.length && e.times.length);
+  return (Array.isArray(schedule) ? schedule : []).map((e) => {
+    const endTime = String(e.endTime ?? e.end ?? '').trim();
+    return {
+      days: Array.isArray(e.days) ? e.days : (e.day != null ? [e.day] : []),
+      times: Array.isArray(e.times) ? e.times : (e.time != null ? [e.time] : []),
+      endTime: endTime && parseClock(endTime) ? endTime : '',
+    };
+  }).filter((e) => e.days.length && e.times.length);
 }
 function scheduleLines(schedule) {
   return scheduleParts(schedule).map((e) => ({
     day: e.days.some((d) => d === '*' || d === 'Daily') ? t('sc.daily') : e.days.map(dayName).join(', '),
-    times: e.times.join(', '),
+    times: e.endTime ? `${e.times.join(', ')} – ${e.endTime}` : e.times.join(', '),
+    window: !!e.endTime,
   }));
 }
 function fmtSchedule(schedule) {
   const lines = scheduleLines(schedule);
   return lines.length ? lines.map((l) => `${l.day}: ${l.times}`).join(' · ') : t('sc.none');
 }
-function nextSchedule(schedule, offsetMin, now = Date.now()) {
-  let best = Infinity;
+// A limited-time event has a start time and an end time. If the end is earlier
+// than the start (or is 24:00), the window rolls over into the next day.
+function windowEndAt(startAt, endTime, offsetMin) {
+  const p = parseClock(endTime);
+  if (!p) return Infinity;
+  const local = new Date(startAt + offsetMin * 60000);
+  const y = local.getUTCFullYear(), mo = local.getUTCMonth(), d = local.getUTCDate();
+  if (p.h === 24) return Date.UTC(y, mo, d, 24, 0) - offsetMin * 60000;
+  const startMin = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const endMin = p.h * 60 + p.m;
+  return Date.UTC(y, mo, d + (endMin <= startMin ? 1 : 0), p.h, p.m) - offsetMin * 60000;
+}
+function nextScheduleDetail(schedule, offsetMin, now = Date.now()) {
+  let best = null;
   for (const e of scheduleParts(schedule)) {
     for (let d = -1; d < 8; d++) {
       const local = new Date(now + d * DAY + offsetMin * 60000);
@@ -275,7 +299,32 @@ function nextSchedule(schedule, offsetMin, now = Date.now()) {
         const p = parseClock(tm);
         if (!p) continue;
         const at = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + p.nextDay, p.h, p.m) - offsetMin * 60000;
-        if (at > now && at < best) best = at;
+        if (at > now && (!best || at < best.at)) {
+          best = { at, endTime: e.endTime, endAt: e.endTime ? windowEndAt(at, e.endTime, offsetMin) : Infinity };
+        }
+      }
+    }
+  }
+  return best;
+}
+function nextSchedule(schedule, offsetMin, now = Date.now()) {
+  const detail = nextScheduleDetail(schedule, offsetMin, now);
+  return detail ? detail.at : Infinity;
+}
+function activeWindow(schedule, offsetMin, now = Date.now()) {
+  let best = null;
+  for (const e of scheduleParts(schedule)) {
+    if (!e.endTime) continue;
+    for (let d = -1; d < 8; d++) {
+      const local = new Date(now + d * DAY + offsetMin * 60000);
+      const idx = local.getUTCDay();
+      if (!e.days.some((x) => x === '*' || x === 'Daily' || dayIndex(x) === idx)) continue;
+      for (const tm of e.times) {
+        const p = parseClock(tm);
+        if (!p) continue;
+        const at = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + p.nextDay, p.h, p.m) - offsetMin * 60000;
+        const endAt = windowEndAt(at, e.endTime, offsetMin);
+        if (now >= at && now < endAt && (!best || at > best.start)) best = { start: at, end: endAt };
       }
     }
   }
@@ -477,16 +526,29 @@ function paintCd(r, now, off) {
 
 // Updates countdowns in place every second (no re-render, so focus is never lost).
 function paintSchedule(r, now, off) {
-  const at = nextSchedule(r.schedule, off, now);
-  if (!isFinite(at)) {
+  const active = activeWindow(r.schedule, off, now);
+  if (active) {
+    const text = t('cd.live');
+    const sub = t('sc.ends', { time: fmtClock(active.end) });
+    if (r.cd.textContent !== text) r.cd.textContent = text;
+    if (r.cd.dataset.state !== 'live') r.cd.dataset.state = 'live';
+    if (r.sub.textContent !== sub) r.sub.textContent = sub;
+    if (r.row) { r.row.classList.remove('is-soon'); r.row.classList.add('is-live'); }
+    return;
+  }
+  if (r.row) r.row.classList.remove('is-live');
+  const detail = nextScheduleDetail(r.schedule, off, now);
+  if (!detail) {
     if (r.cd.textContent !== '—') r.cd.textContent = '—';
     if (r.cd.dataset.state !== 'normal') r.cd.dataset.state = 'normal';
     if (r.sub.textContent !== t('sc.noNext')) r.sub.textContent = t('sc.noNext');
+    if (r.row) r.row.classList.remove('is-soon');
     return;
   }
-  const left = at - now;
+  const left = detail.at - now;
   const text = fmtCountdown(left);
-  const sub = t('cd.at', { time: fmtClock(at) });
+  const sub = t('cd.at', { time: fmtClock(detail.at) })
+    + (detail.endTime ? ` · ${t('sc.until', { time: fmtClock(detail.endAt) })}` : '');
   const state = left < SOON_MIN * 60000 ? 'soon' : 'normal';
   if (r.cd.textContent !== text) r.cd.textContent = text;
   if (r.cd.dataset.state !== state) r.cd.dataset.state = state;
@@ -685,7 +747,8 @@ function scheduleCell(schedule) {
 function scheduleBlock(schedule) {
   const lines = scheduleLines(schedule);
   return h('div', { class: 'sched-lines' }, lines.length
-    ? lines.map((l) => h('div', { class: 'sched-line' }, h('span', { class: 'day' }, l.day), ': ', h('span', { class: 'times' }, l.times)))
+    ? lines.map((l) => h('div', { class: 'sched-line' }, h('span', { class: 'day' }, l.day), ': ',
+        h('span', { class: l.window ? 'times window' : 'times' }, l.times)))
     : h('div', { class: 'sched-line muted' }, t('sc.none')));
 }
 
@@ -720,17 +783,47 @@ function renderEvents() {
   rows.closest('.scroll').hidden = !events.length;
 }
 
+function openBadgeDialog(c, label) {
+  const dlg = $('#badge-dialog');
+  const img = $('#badge-dialog-img');
+  const empty = $('#badge-dialog-empty');
+  const src = safeImageUrl(c.badgeImage);
+  $('#badge-dialog-name').textContent = label || '';
+  img.onerror = () => { img.hidden = true; empty.hidden = false; };
+  if (src) {
+    img.hidden = true;
+    img.src = src;
+    img.alt = label || '';
+    img.hidden = false;
+    empty.hidden = true;
+  } else {
+    img.onerror = null;
+    img.removeAttribute('src');
+    img.hidden = true;
+    empty.hidden = false;
+  }
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+
 function renderCrafting() {
   const rows = $('#cr-rows');
   rows.replaceChildren(...crafting.map((c) => {
     const src = safeImageUrl(c.badgeImage);
+    const label = trText(c, 'badge', c.badge) || '—';
+    const open = () => openBadgeDialog(c, label);
+    const aria = t('cr.viewBadge', { name: label });
+    const badge = h('button', {
+      type: 'button', class: 'link-btn badge-link', title: aria, 'aria-label': aria, onclick: open,
+    }, label);
     const image = src
-      ? h('img', { class: 'badge-img', src, alt: trText(c, 'badge', c.badge), loading: 'lazy', referrerpolicy: 'no-referrer',
-          onerror: (e) => e.currentTarget.replaceWith(h('span', { class: 'badge-img missing' }, t('cr.noImage'))) })
+      ? h('button', { type: 'button', class: 'badge-thumb', title: aria, 'aria-label': aria, onclick: open },
+          h('img', { class: 'badge-img', src, alt: label, loading: 'lazy', referrerpolicy: 'no-referrer',
+            onerror: (e) => e.currentTarget.closest('button')?.replaceWith(h('span', { class: 'badge-img missing' }, t('cr.noImage'))) }))
       : h('span', { class: 'badge-img missing' }, t('cr.noImage'));
     return h('tr', {},
       h('td', {}, h('div', { class: 'name' }, trText(c, 'boss', c.boss))),
-      h('td', {}, trText(c, 'badge', c.badge)),
+      h('td', {}, badge),
       h('td', {}, image),
       h('td', {}, h('div', {}, trText(c, 'npc', c.npc)), h('div', { class: 'meta' }, trText(c, 'npcLocation', c.npcLocation))),
       h('td', {}, trText(c, 'summonLocation', c.summonLocation)));
@@ -896,6 +989,8 @@ $('#char-form').addEventListener('submit', (e) => {
   render();
 });
 $('#c-cancel').addEventListener('click', () => dlg.close());
+$('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
+$('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#add-char-btn').addEventListener('click', () => openCharDialog(null));
 $('#char-empty-btn').addEventListener('click', () => openCharDialog(null));
 els.charSel.addEventListener('change', () => {

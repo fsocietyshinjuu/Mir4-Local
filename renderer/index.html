@@ -283,6 +283,18 @@
     </form>
   </dialog>
 
+  <dialog id="badge-dialog" class="badge-dialog" aria-labelledby="badge-dialog-title">
+    <div class="badge-dialog-head">
+      <h2 id="badge-dialog-title" data-i18n="cr.badgeImage"></h2>
+      <button type="button" class="btn icon" id="badge-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>
+    </div>
+    <div class="badge-dialog-body">
+      <img id="badge-dialog-img" alt="" />
+      <div id="badge-dialog-empty" class="empty" hidden><p data-i18n="cr.noImageModal"></p></div>
+    </div>
+    <div class="sub" id="badge-dialog-name"></div>
+  </dialog>
+
   <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="icons.js"></script>

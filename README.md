@@ -137,7 +137,9 @@ The admin app is a private tool that edits `data/missions.json` in this reposito
       "id": "ev1", "name": "Magic Square", "map": "Mirage Ship",
       "areas": [
         { "map": "Mirage Ship", "area": "Fissure", "location": "Magic Square",
-          "schedule": [{ "days": ["*"], "times": ["00:00", "03:00"] }] }
+          "schedule": [{ "days": ["*"], "times": ["00:00", "03:00"] }] },
+        { "map": "Mirage Ship", "area": "Fury Chamber", "location": "Magic Square",
+          "schedule": [{ "days": ["Wed"], "times": ["21:30"], "endTime": "22:30" }] }
       ]
     }
   ],
@@ -152,7 +154,7 @@ The admin app is a private tool that edits `data/missions.json` in this reposito
 }
 ```
 
-`days` are `0`–`6` (Sunday–Saturday) or `"*"` for every day; `24:00` means midnight at the end of that day. Events can have several areas, each with its own schedule. Missions saved before `spawnMode` existed keep working: they are treated as `scheduled`.
+`days` are `0`–`6` (Sunday–Saturday), short names such as `"Wed"`, or `"*"` for every day; `24:00` means midnight at the end of that day. Events can have several areas, each with its own schedule. A schedule entry can include `endTime` for a limited-time window (for example `Wed 21:30–22:30`); while the window is open the countdown shows **Live now** with the end time. Windows that pass midnight roll over to the next day. Missions saved before `spawnMode` existed keep working: they are treated as `scheduled`.
 
 Badge images are uploaded in **Admin → Crafting**, never pasted as URLs. The admin resizes each image to at most 256×256 WebP, publishes it to `data/assets/badges/`, and stores the returned URL in `badgeImage`. Replacing or removing an image deletes the old asset. The Publish tab previews changes, validates the data and keeps the last 10 published versions available for one-click rollback.
 
