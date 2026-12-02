@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T09:42:01.021Z",
+  "updatedAt": "2026-12-02T09:53:21.234Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2803,35 +2803,13 @@
           ]
         }
       ]
-    },
-    {
-      "id": "mwxvv949ice1rc",
-      "name": "Attack of the Living Wraiths",
-      "map": "Domination Server",
-      "area": "Domination",
-      "location": "Tower of Black Dragon",
-      "schedule": [
-        {
-          "days": [
-            "*"
-          ],
-          "times": [
-            "00:00",
-            "10:00",
-            "12:00",
-            "16:00",
-            "18:00",
-            "22:00"
-          ]
-        }
-      ]
     }
   ],
   "events": [
     {
       "id": "mx4t04vytmro3w",
-      "name": "Domination Server",
-      "map": "Domination",
+      "name": "Domination",
+      "map": "Domination Server",
       "area": "",
       "location": "",
       "schedule": [
@@ -2867,7 +2845,7 @@
     },
     {
       "id": "mx4t0sq6t5hbm7",
-      "name": "Valley War",
+      "name": "Hidden Valley Capture",
       "map": "",
       "area": "",
       "location": "",
@@ -2990,6 +2968,89 @@
             "20:00"
           ],
           "endTime": "21:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx5y0l0zzxqigb",
+      "name": "Rallying of Void",
+      "map": "Mirage Ship",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            4
+          ],
+          "times": [
+            "23:00"
+          ],
+          "endTime": "00:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx5y61kodi7euv",
+      "name": "Attack of the Living Wraiths",
+      "map": "Domination Server",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "10:00"
+          ],
+          "endTime": "10:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "12:00"
+          ],
+          "endTime": "12:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "16:00"
+          ],
+          "endTime": "16:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "18:00"
+          ],
+          "endTime": "18:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "22:00"
+          ],
+          "endTime": "22:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "00:00"
+          ],
+          "endTime": "00:30"
         }
       ],
       "areas": []
