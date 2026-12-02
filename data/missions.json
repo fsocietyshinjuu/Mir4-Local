@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T14:40:57.355Z",
+  "updatedAt": "2026-12-02T09:42:01.021Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2880,6 +2880,116 @@
             "22:00"
           ],
           "endTime": "23:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx5xpfk6z9ibgj",
+      "name": "Fury Chamber",
+      "map": "Fissured Magic Square",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "00:30"
+          ],
+          "endTime": "01:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "03:30"
+          ],
+          "endTime": "04:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "12:30"
+          ],
+          "endTime": "13:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "15:30"
+          ],
+          "endTime": "16:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "19:30"
+          ],
+          "endTime": "20:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "22:30"
+          ],
+          "endTime": "23:30"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx5xs8ls2poo3k",
+      "name": "Frenzy Chamber",
+      "map": "Fissure Magic Square",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "02:00"
+          ],
+          "endTime": "03:00"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "08:00"
+          ],
+          "endTime": "09:00"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "14:00"
+          ],
+          "endTime": "15:00"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "20:00"
+          ],
+          "endTime": "21:00"
         }
       ],
       "areas": []
