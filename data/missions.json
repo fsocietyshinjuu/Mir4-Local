@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T09:53:21.234Z",
+  "updatedAt": "2026-12-02T12:46:41.167Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2803,6 +2803,78 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mx643ubh0qh6qk",
+      "name": "Brawler Chubee",
+      "map": "Spiritual Center",
+      "area": "Heaven's Way Peak",
+      "location": "Cryptic Sanctuary",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "00:00",
+            "03:00",
+            "06:00",
+            "09:00",
+            "12:00",
+            "15:00",
+            "18:00",
+            "21:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx644jnzc6c8ro",
+      "name": "Maddened Irua",
+      "map": "Spiritual Center",
+      "area": "Heaven's Way Peak",
+      "location": "Cryptic Sanctuary",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "01:00",
+            "04:00",
+            "07:00",
+            "10:00",
+            "13:00",
+            "16:00",
+            "19:00",
+            "22:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx646b1ip3m1zg",
+      "name": "Demon Emperor Reaper",
+      "map": "Spiritual Center",
+      "area": "Heaven's Way Peak",
+      "location": "Cryptic Sanctuary",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "02:00",
+            "05:00",
+            "08:00",
+            "11:00",
+            "14:00",
+            "17:00",
+            "20:00",
+            "23:00"
+          ]
+        }
+      ]
     }
   ],
   "events": [
@@ -3051,6 +3123,72 @@
             "00:00"
           ],
           "endTime": "00:30"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx640lhrtg3syx",
+      "name": "Expedition",
+      "map": "Expedition Server",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "21:00"
+          ],
+          "endTime": "01:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx63z5y9u8fx7q",
+      "name": "Legendary Orbs",
+      "map": "[Layer 1 World 2] Nine Dragon Ice Palace",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "23:00"
+          ],
+          "endTime": "23:30"
+        },
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "17:00"
+          ],
+          "endTime": "17:30"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx64ap3q0q9dp3",
+      "name": "Legendary Orbs",
+      "map": "[Layer 1 World 1] Roaring Flame Island",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "15:00"
+          ],
+          "endTime": "15:30"
         }
       ],
       "areas": []
