@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T12:58:45.216Z",
+  "updatedAt": "2026-12-02T13:37:21.971Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -3199,7 +3199,7 @@
       "id": "mwxvnv8k48i4u4",
       "boss": "Celestial Water Dragon Larva",
       "badge": "Void Crystal",
-      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mwxvnv8k48i4u4.webp",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mwxvnv8k48i4u4.png",
       "npc": "Buman",
       "npcLocation": "Mirage Ship",
       "summonLocation": "Phantasia Desert"
