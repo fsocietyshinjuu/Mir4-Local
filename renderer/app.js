@@ -330,6 +330,31 @@ function activeWindow(schedule, offsetMin, now = Date.now()) {
   }
   return best;
 }
+// One status for the current or next occurrence. Limited windows stay live until
+// endTime; ordinary spawns stay live for LIVE_MIN after they start, like Missions.
+function scheduleStatus(schedule, offsetMin, now = Date.now()) {
+  let next = null, live = null;
+  for (const e of scheduleParts(schedule)) {
+    for (let d = -1; d < 8; d++) {
+      const local = new Date(now + d * DAY + offsetMin * 60000);
+      const idx = local.getUTCDay();
+      if (!e.days.some((x) => x === '*' || x === 'Daily' || dayIndex(x) === idx)) continue;
+      for (const tm of e.times) {
+        const p = parseClock(tm);
+        if (!p) continue;
+        const at = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + p.nextDay, p.h, p.m) - offsetMin * 60000;
+        const endAt = e.endTime ? windowEndAt(at, e.endTime, offsetMin) : at + LIVE_MIN * 60000;
+        const rec = { at, endAt, endTime: e.endTime };
+        if (at > now && (!next || at < next.at)) next = rec;
+        // Keep the newest window that is still open, even if a later one already ended.
+        if (at <= now && now < endAt && (!live || at > live.at)) live = rec;
+      }
+    }
+  }
+  if (live) return { ...live, state: 'live' };
+  if (next && next.at - now <= SOON_MIN * 60000) return { ...next, state: 'soon' };
+  return next ? { ...next, state: 'normal' } : null;
+}
 function collectSchedule(...lists) { return lists.flat(Infinity).filter((x) => x && typeof x === 'object' && !Array.isArray(x)); }
 
 /* ---------- Segmented control helpers ---------- */
@@ -526,34 +551,49 @@ function paintCd(r, now, off) {
 
 // Updates countdowns in place every second (no re-render, so focus is never lost).
 function paintSchedule(r, now, off) {
-  const active = activeWindow(r.schedule, off, now);
-  if (active) {
-    const text = t('cd.live');
-    const sub = t('sc.ends', { time: fmtClock(active.end) });
-    if (r.cd.textContent !== text) r.cd.textContent = text;
-    if (r.cd.dataset.state !== 'live') r.cd.dataset.state = 'live';
-    if (r.sub.textContent !== sub) r.sub.textContent = sub;
-    if (r.row) { r.row.classList.remove('is-soon'); r.row.classList.add('is-live'); }
-    return;
+  const status = scheduleStatus(r.schedule, off, now);
+  if (r.upcoming) {
+    const show = !!status && (status.state === 'live' || status.state === 'soon');
+    if (r.row.hidden === show) {
+      r.row.hidden = !show;
+      syncUpcomingEmpty();
+    }
+    if (!show) return;
   }
-  if (r.row) r.row.classList.remove('is-live');
-  const detail = nextScheduleDetail(r.schedule, off, now);
-  if (!detail) {
+  if (!status) {
     if (r.cd.textContent !== '—') r.cd.textContent = '—';
     if (r.cd.dataset.state !== 'normal') r.cd.dataset.state = 'normal';
     if (r.sub.textContent !== t('sc.noNext')) r.sub.textContent = t('sc.noNext');
-    if (r.row) r.row.classList.remove('is-soon');
+    if (r.row) { r.row.classList.remove('is-soon'); r.row.classList.remove('is-live'); }
     return;
   }
-  const left = detail.at - now;
-  const text = fmtCountdown(left);
-  const sub = t('cd.at', { time: fmtClock(detail.at) })
-    + (detail.endTime ? ` · ${t('sc.until', { time: fmtClock(detail.endAt) })}` : '');
-  const state = left < SOON_MIN * 60000 ? 'soon' : 'normal';
+  let text, sub;
+  if (status.state === 'live') {
+    const sinceMin = (now - status.at) / 60000;
+    text = t('cd.live');
+    sub = status.endTime
+      ? t('sc.ends', { time: fmtClock(status.endAt) })
+      : (sinceMin < 1 ? t('cd.just') : t('cd.ago', { n: Math.floor(sinceMin) }));
+  } else {
+    const left = status.at - now;
+    text = fmtCountdown(left);
+    sub = t('cd.at', { time: fmtClock(status.at) })
+      + (status.endTime ? ` · ${t('sc.until', { time: fmtClock(status.endAt) })}` : '');
+  }
   if (r.cd.textContent !== text) r.cd.textContent = text;
-  if (r.cd.dataset.state !== state) r.cd.dataset.state = state;
+  if (r.cd.dataset.state !== status.state) r.cd.dataset.state = status.state;
   if (r.sub.textContent !== sub) r.sub.textContent = sub;
-  if (r.row) r.row.classList.toggle('is-soon', state === 'soon');
+  if (r.row) {
+    r.row.classList.toggle('is-soon', status.state === 'soon');
+    r.row.classList.toggle('is-live', status.state === 'live');
+  }
+}
+
+function syncUpcomingEmpty() {
+  const list = $('#upcoming-list');
+  const empty = $('#upcoming-empty');
+  if (!list || !empty) return;
+  empty.hidden = [...list.children].some((row) => !row.hidden);
 }
 
 function tick() {
@@ -654,27 +694,44 @@ function confettiBurst(root) {
   setTimeout(() => { if (root.parentNode) root.replaceChildren(); }, 2400);
 }
 
+function occurrenceWhere(place, record) {
+  const source = place || record || {};
+  return [...new Set([
+    trText(source, 'map', source.map),
+    trText(source, 'area', source.area),
+  ].filter(Boolean))].join(', ');
+}
+
+// The current event area, or the area whose next occurrence starts soonest.
+function eventOccurrence(event, now, off) {
+  const rank = { live: 0, soon: 1, normal: 2 };
+  const candidates = [];
+  const add = (schedule, place) => {
+    const status = scheduleStatus(schedule, off, now);
+    if (status) candidates.push({ ...status, schedule, place });
+  };
+  add(event.schedule, event);
+  for (const area of event.areas || []) add(area.schedule, area);
+  if (!candidates.length) return { schedule: event.schedule, place: event, status: null };
+  candidates.sort((a, b) => (rank[a.state] - rank[b.state]) || (a.at - b.at));
+  return { ...candidates[0], status: candidates[0] };
+}
+
 function renderUpcoming() {
   const now = Date.now(), off = zoneOffset();
   const items = [];
-  for (const b of worldBosses) {
-    const active = activeWindow(b.schedule, off, now);
-    if (!active) continue;
-    items.push({ kind: t('nav.worldBoss'), name: trText(b, 'name', b.name),
-      where: [trText(b, 'map', b.map), trText(b, 'area', b.area)].filter(Boolean).join(', '),
-      schedule: b.schedule, at: active.start, active: true, end: active.end });
-  }
+  const add = (kind, name, schedule, place) => {
+    const status = scheduleStatus(schedule, off, now);
+    if (!status || (status.state !== 'live' && status.state !== 'soon')) return;
+    items.push({ kind, name, where: occurrenceWhere(place), schedule, at: status.at, state: status.state });
+  };
+  for (const b of worldBosses) add(t('nav.worldBoss'), trText(b, 'name', b.name), b.schedule, b);
   for (const e of events) {
-    const schedule = collectSchedule(e.schedule, ...(e.areas || []).map((a) => a.schedule));
-    const active = activeWindow(schedule, off, now);
-    if (!active) continue;
-    const first = (e.areas || [])[0] || {};
-    items.push({ kind: t('nav.events'), name: trText(e, 'name', e.name),
-      where: [...new Set([trText(e, 'map', e.map), trText(first, 'map', first.map), trText(first, 'area', first.area)].filter(Boolean))].join(', '),
-      schedule, at: active.start, active: true, end: active.end });
+    const occurrence = eventOccurrence(e, now, off);
+    add(t('nav.events'), trText(e, 'name', e.name), occurrence.schedule, occurrence.place);
   }
   items.sort((a, b) => a.at - b.at);
-  const top = items.slice(0, 6);
+  const top = items;
   upcomingRefs = [];
   $('#upcoming-list').replaceChildren(...top.map((item) => {
     const cd = h('span', { class: 'cd' }, '--:--:--');
@@ -683,7 +740,7 @@ function renderUpcoming() {
       h('span', { class: 'kind' }, item.kind),
       h('div', {}, h('div', { class: 'name' }, item.name), h('div', { class: 'where' }, item.where)),
       h('div', { class: 'cd-wrap' }, cd, sub));
-    upcomingRefs.push({ cd, sub, schedule: item.schedule, row });
+    upcomingRefs.push({ cd, sub, schedule: item.schedule, row, upcoming: true });
     return row;
   }));
   $('#upcoming-empty').hidden = top.length > 0;
@@ -737,10 +794,10 @@ function renderHome() {
 }
 
 /* ---------- World Boss, Events, Crafting and Mystery ---------- */
-function scheduleCell(schedule) {
+function scheduleCell(schedule, row) {
   const cd = h('span', { class: 'cd' }, '--:--:--');
   const sub = h('div', { class: 'cd-sub' });
-  contentRefs.push({ cd, sub, schedule });
+  contentRefs.push({ cd, sub, schedule, row });
   return h('td', { class: 'next-cell' }, cd, sub);
 }
 
@@ -754,30 +811,33 @@ function scheduleBlock(schedule) {
 
 function renderWorldBoss() {
   const rows = $('#wb-rows');
-  rows.replaceChildren(...worldBosses.map((b) => h('tr', {},
-    h('td', {}, h('div', { class: 'name' }, trText(b, 'name', b.name))),
-    h('td', { class: 'muted' }, trText(b, 'map', b.map)),
-    h('td', {}, h('div', {}, trText(b, 'area', b.area)), h('div', { class: 'meta' }, trText(b, 'location', b.location))),
-    h('td', {}, scheduleBlock(b.schedule)),
-    scheduleCell(b.schedule))));
+  rows.replaceChildren(...worldBosses.map((b) => {
+    const row = h('tr');
+    row.append(
+      h('td', {}, h('div', { class: 'name' }, trText(b, 'name', b.name))),
+      h('td', { class: 'muted' }, trText(b, 'map', b.map)),
+      h('td', {}, h('div', {}, trText(b, 'area', b.area)), h('div', { class: 'meta' }, trText(b, 'location', b.location))),
+      scheduleCell(b.schedule, row));
+    return row;
+  }));
   $('#wb-empty').hidden = worldBosses.length > 0;
   rows.closest('.scroll').hidden = !worldBosses.length;
 }
 
 function renderEvents() {
   const rows = $('#ev-rows');
+  const now = Date.now(), off = zoneOffset();
   rows.replaceChildren(...events.map((e) => {
-    const schedule = collectSchedule(e.schedule, ...(e.areas || []).map((a) => a.schedule));
-    const areas = (e.areas || []).length ? e.areas : [{ map: e.map, area: e.area, location: e.location, schedule: e.schedule }];
-    return h('tr', {},
+    const occurrence = eventOccurrence(e, now, off);
+    const place = occurrence.place || e;
+    const row = h('tr');
+    row.append(
       h('td', {}, h('div', { class: 'name' }, trText(e, 'name', e.name))),
-      h('td', { class: 'muted' }, trText(e, 'map', e.map)),
-      h('td', {}, h('div', { class: 'area-lines' }, areas.map((a) => h('div', { class: 'area-line' },
-        h('div', { class: 'where' }, [trText(a, 'map', a.map), trText(a, 'area', a.area)].filter(Boolean).join(' · ')),
-        a.location ? h('div', { class: 'meta' }, trText(a, 'location', a.location)) : null,
-        scheduleBlock(a.schedule))))),
-      h('td', {}, scheduleBlock(schedule)),
-      scheduleCell(schedule));
+      h('td', { class: 'muted' }, trText(place, 'map', place.map) || trText(e, 'map', e.map)),
+      h('td', {}, h('div', { class: 'where' }, [trText(place, 'map', place.map), trText(place, 'area', place.area)].filter(Boolean).join(' · ')),
+        trText(place, 'location', place.location) ? h('div', { class: 'meta' }, trText(place, 'location', place.location)) : null),
+      scheduleCell(occurrence.schedule, row));
+    return row;
   }));
   $('#ev-empty').hidden = events.length > 0;
   rows.closest('.scroll').hidden = !events.length;
@@ -1025,8 +1085,6 @@ function badgeZoom(factor) {
   const img = $('#badge-dialog-img');
   const lvl = $('#badge-zoom-level');
   const cur = Number(img.dataset.zoom || 1);
-  const next = Math.min(4, Math.max(1, (cur === 1 && factor > 1) ? 2 : cur * factor));
-  // simpler: step through 1,2,4
   const steps = [1, 2, 4];
   const idx = steps.indexOf(cur);
   const ni = Math.min(steps.length - 1, Math.max(0, idx + (factor > 1 ? 1 : -1)));
@@ -1036,8 +1094,10 @@ function badgeZoom(factor) {
 if (badgeZoomIn) badgeZoomIn.addEventListener('click', () => badgeZoom(2));
 if (badgeZoomOut) badgeZoomOut.addEventListener('click', () => badgeZoom(0.5));
 if (badgeFullscreen) badgeFullscreen.addEventListener('click', () => {
-  const body = document.querySelector('.badge-dialog-body');
-  if (body && body.requestFullscreen) body.requestFullscreen().catch(() => {});
+  const dlg = $('#badge-dialog');
+  if (!dlg || !dlg.requestFullscreen) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else dlg.requestFullscreen().catch(() => {});
 });
 
 const profileBtn = $('#profile-btn');

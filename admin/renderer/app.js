@@ -663,36 +663,16 @@ function textEditor(rec, field) {
   input.addEventListener('input', () => setPath(rec, field.path, input.value));
   return h('label', { class: 'fld' }, h('span', {}, field.label), input);
 }
-/* Badge images are uploaded to the repo as small WebP files; the JSON stores only the returned URL. */
-async function compressBadge(file) {
+/* Badge images are uploaded unchanged so zoomed previews keep their original detail. */
+async function readBadgeFile(file) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Use a PNG, JPEG or WebP image.');
   if (file.size > 12 * 1024 * 1024) throw new Error('Choose an image smaller than 12 MB.');
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = () => reject(new Error('That image could not be opened.'));
-      img.src = objectUrl;
-    });
-    let dataUrl = '';
-    for (const size of [256, 192, 128]) {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, size, size);
-      const scale = Math.min(size / (img.naturalWidth || size), size / (img.naturalHeight || size));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-      ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
-      dataUrl = canvas.toDataURL('image/webp', 0.82);
-      if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/png');
-      if (dataUrl.length <= 260000) break; // ~195 KB decoded, below the admin upload limit
-    }
-    return dataUrl;
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('That image could not be read.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 function badgeImageEditor(rec) {
@@ -729,9 +709,9 @@ function badgeImageEditor(rec) {
     if (!file) return;
     input.value = ''; // allow choosing the same file again
     input.disabled = true;
-    say('Preparing image…');
+    say('Reading image…');
     try {
-      const dataUrl = await compressBadge(file);
+      const dataUrl = await readBadgeFile(file);
       say('Uploading image…');
       const id = rec.id || (rec.id = newId());
       const res = await window.admin.uploadBadge({
@@ -879,8 +859,10 @@ function badgeZoom(factor) {
 if (badgeZoomIn) badgeZoomIn.addEventListener('click', () => badgeZoom(2));
 if (badgeZoomOut) badgeZoomOut.addEventListener('click', () => badgeZoom(0.5));
 if (badgeFullscreen) badgeFullscreen.addEventListener('click', () => {
-  const body = document.querySelector('.badge-dialog-body');
-  if (body && body.requestFullscreen) body.requestFullscreen().catch(() => {});
+  const dlg = $('#badge-dialog');
+  if (!dlg || !dlg.requestFullscreen) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else dlg.requestFullscreen().catch(() => {});
 });
 function secFormError(msg) { const el = $('#section-form-error'); el.textContent = msg; el.hidden = !msg; }
 
