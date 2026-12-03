@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T13:37:21.971Z",
+  "updatedAt": "2026-12-03T10:15:16.626Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2916,6 +2916,25 @@
       "areas": []
     },
     {
+      "id": "mx640lhrtg3syx",
+      "name": "Expedition",
+      "map": "Expedition Server",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            "*"
+          ],
+          "times": [
+            "21:00"
+          ],
+          "endTime": "01:00"
+        }
+      ],
+      "areas": []
+    },
+    {
       "id": "mx4t0sq6t5hbm7",
       "name": "Hidden Valley Capture",
       "map": "",
@@ -2925,6 +2944,63 @@
         {
           "days": [
             3
+          ],
+          "times": [
+            "22:00"
+          ],
+          "endTime": "23:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx7eczwx5i1tvl",
+      "name": "Attack of the Living Wraiths",
+      "map": "",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            4
+          ],
+          "times": [
+            "22:00"
+          ],
+          "endTime": "23:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx5y0l0zzxqigb",
+      "name": "Rallying of Void",
+      "map": "Mirage Ship",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            4
+          ],
+          "times": [
+            "23:00"
+          ],
+          "endTime": "00:00"
+        }
+      ],
+      "areas": []
+    },
+    {
+      "id": "mx7ee4wrqfjuzv",
+      "name": "Bicheon Castle Heist",
+      "map": "",
+      "area": "",
+      "location": "",
+      "schedule": [
+        {
+          "days": [
+            5
           ],
           "times": [
             "22:00"
@@ -3045,25 +3121,6 @@
       "areas": []
     },
     {
-      "id": "mx5y0l0zzxqigb",
-      "name": "Rallying of Void",
-      "map": "Mirage Ship",
-      "area": "",
-      "location": "",
-      "schedule": [
-        {
-          "days": [
-            4
-          ],
-          "times": [
-            "23:00"
-          ],
-          "endTime": "00:00"
-        }
-      ],
-      "areas": []
-    },
-    {
       "id": "mx5y61kodi7euv",
       "name": "Attack of the Living Wraiths",
       "map": "Domination Server",
@@ -3123,25 +3180,6 @@
             "00:00"
           ],
           "endTime": "00:30"
-        }
-      ],
-      "areas": []
-    },
-    {
-      "id": "mx640lhrtg3syx",
-      "name": "Expedition",
-      "map": "Expedition Server",
-      "area": "",
-      "location": "",
-      "schedule": [
-        {
-          "days": [
-            "*"
-          ],
-          "times": [
-            "21:00"
-          ],
-          "endTime": "01:00"
         }
       ],
       "areas": []
