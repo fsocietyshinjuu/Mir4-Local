@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T10:35:46.839Z",
+  "updatedAt": "2026-12-03T13:01:45.365Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -2680,6 +2680,376 @@
           "ru": "[Мир 3] Глубины Гидры"
         }
       }
+    },
+    {
+      "id": "mx7k0zmuklql68",
+      "name": "Celestial Water Dragon Larva",
+      "map": "Continent",
+      "area": "Phantasia Area",
+      "location": "Phantasia Desert",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k39ye69x7po",
+      "name": "Viper Queen",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 8] Pakua Stonehall",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k3o4ucbos4e",
+      "name": "Arahan",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 8] Pakua Stonehall",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k4d46jng13e",
+      "name": "Redmoon Ghost Wolf",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 7] Redmoon Gorge 2F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k4o0e4t350p",
+      "name": "Empowered Gorefiend",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 7] Redmoon Gorge 3F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k4wvakc4yt1",
+      "name": "Rotten Judok",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 7] Underground Jail",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k5ar98vbi3t",
+      "name": "Nefariox Adamant Zenith",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 4] Sabuk Town",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k5jk6le3tuk",
+      "name": "Nefariox Thunderclap Zenith",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 4] Bladehaven 1F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k5qrp1p3dcr",
+      "name": "Nefariox Divine Draconic Zenith",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 4] Bladehaven 2F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k5zpa9l02ph",
+      "name": "Dark Blood Monk",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 4] Dark Blood Monk",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k6frizr56bo",
+      "name": "Jangryang",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 2] Seocheon Trading Post",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k6mmtn4yufp",
+      "name": "Jangbo",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 2] Redmoon Mountain",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k6u3hzn8g4r",
+      "name": "Baegsan",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 2] Twinway Maze",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k757x1edlnv",
+      "name": "Bullface Fiend King",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 2] Bullface Fiend King",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k7e0l0d0nni",
+      "name": "Whitemaur Illusion Beast",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 5] Nine Dragon Ice Field",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k7qfiua9vpg",
+      "name": "Overlord Celestial Fiend",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 5] Illusion Temple",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k7yymykc9aj",
+      "name": "Arisen Nefariox Khan",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 5] Demon's Ruin",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k89e5z56cje",
+      "name": "Skyscale Ethershade Spider Fiend",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 5] Ethershade Spider Fiend",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k8hz40b6hnf",
+      "name": "Urunka",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "World 3] Nefariox Necropolis",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k8or12p7e31",
+      "name": "Kaya",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 3] Viperbeast Plain",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k8x2le1nks5",
+      "name": "Dusk Armado King",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 3] Dusk Armado Lair",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k96kmbvdkfd",
+      "name": "Steelbone Specter",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 3] Steelbone Specter",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k9fb2pg270q",
+      "name": "Hangga",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 6] Bicheon Labyrinth",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k9o05nij4l8",
+      "name": "Jo Gyu",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 6] Bicheon Labyrinth",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7k9x5xvvqszt",
+      "name": "Phantom Ghoul",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 6] Demoniac Mine",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kaa4t6mar76",
+      "name": "Transformed Hong Yeom",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 6] Demoniac Mine Depths",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kagstrq7nz1",
+      "name": "Grand Centipedeus",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 6] Grand Centipedeus",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kat9973w891",
+      "name": "Etherbolt",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 8] Abandoned Mine 3F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kb01as38jhg",
+      "name": "Terragod",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 8] Abandoned Mine 3F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kb7r1ldj3tf",
+      "name": "First Elder Crimsonmaur",
+      "map": "Mirage Ship",
+      "area": "Layer 3",
+      "location": "[World 8] Abandoned Mine 3F",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kbzglh28url",
+      "name": "Song Gwang",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 1] Seven Valleys Mountain",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kc799zoseny",
+      "name": "Porung",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 1] Roaring Flame Island",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kce85z2e1zb",
+      "name": "Rebel Army Commander in Chief",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 2] Nine Dragon Ice Field",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kclpaqvjun5",
+      "name": "Lord of Order",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 2] Celestial Blood Valley",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kcu4l84ct14",
+      "name": "Gordo",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 3] Cloud Sea Village",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kd0ulatls2x",
+      "name": "Kairark",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 3] Hydra's Depths",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
+    },
+    {
+      "id": "mx7kd8u5iah8wy",
+      "name": "Arkanos",
+      "map": "Mirage Ship",
+      "area": "Layer 1",
+      "location": "[World 3] Akamtul's Altar",
+      "type": "Summon",
+      "cycle": "Weekly",
+      "spawnTimes": []
     }
   ],
   "worldBosses": [
