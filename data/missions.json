@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T10:15:16.626Z",
+  "updatedAt": "2026-12-03T10:35:46.839Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -3241,6 +3241,51 @@
       "npc": "Buman",
       "npcLocation": "Mirage Ship",
       "summonLocation": "Phantasia Desert"
+    },
+    {
+      "id": "mx7f0geoocb8jx",
+      "boss": "Arahan",
+      "badge": "Arahan's Summon Badge",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mx7f0geoocb8jx.png",
+      "npc": "Buman",
+      "npcLocation": "Mirage Ship",
+      "summonLocation": "[Layer 3 World 8] Pakua Stonehall"
+    },
+    {
+      "id": "mx7f1alaoerlkf",
+      "boss": "Viper Queen",
+      "badge": "Viper Queen's Summon Badge",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mx7f1alaoerlkf.png",
+      "npc": "Buman",
+      "npcLocation": "Mirage Ship",
+      "summonLocation": "[Layer 3 World 8] Pakua Stonehall"
+    },
+    {
+      "id": "mx7f3348j9d1i6",
+      "boss": "Etherbolt",
+      "badge": "Etherbolt Faction Badge",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mx7f3348j9d1i6.png",
+      "npc": "Yong Monki",
+      "npcLocation": "[Layer 3 World 8] Pakua Stonehall",
+      "summonLocation": "[Layer 3 World 8] Abandoned Mine 3F"
+    },
+    {
+      "id": "mx7f41wd1warc3",
+      "boss": "Terragod",
+      "badge": "Terragod Faction Badge",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mx7f41wd1warc3.png",
+      "npc": "Yong Monki",
+      "npcLocation": "[Layer 3 World 8] Pakua Stonehall",
+      "summonLocation": "[Layer 3 World 8] Abandoned Mine 3F"
+    },
+    {
+      "id": "mx7f4ral32rvcx",
+      "boss": "First Elder Crimsonmaur",
+      "badge": "First Elder Badge",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mx7f4ral32rvcx.png",
+      "npc": "Yong Monki",
+      "npcLocation": "[Layer 3 World 8] Pakua Stonehall",
+      "summonLocation": "[Layer 3 World 8] Abandoned Mine 3F"
     }
   ],
   "mystery": []
