@@ -739,7 +739,7 @@ function renderUpcoming() {
     const row = h('div', { class: 'upcoming-row' },
       h('span', { class: 'kind' }, item.kind),
       h('div', {}, h('div', { class: 'name' }, item.name), h('div', { class: 'where' }, item.where)),
-      h('div', { class: 'cd-wrap' }, cd, sub));
+      h('div', { class: 'cd-wrap' }, h('div', { class: 'cd-stack' }, cd, sub)));
     upcomingRefs.push({ cd, sub, schedule: item.schedule, row, upcoming: true });
     return row;
   }));
@@ -770,7 +770,7 @@ function renderHome() {
     const row = h('div', { class: 'next-row' },
       h('div', {}, h('div', { class: 'name' }, trText(m, 'name', m.name)),
         h('div', { class: 'meta' }, [trText(m, 'map', m.map), trText(m, 'area', m.area), trText(m, 'location', m.location)].join(', '))),
-      h('div', { class: 'cd-wrap' }, cd, sub));
+      h('div', { class: 'cd-wrap' }, h('div', { class: 'cd-stack' }, cd, sub)));
     homeRefs.push({ m, cd, sub, row });
     return row;
   }));
@@ -798,7 +798,7 @@ function scheduleCell(schedule, row) {
   const cd = h('span', { class: 'cd' }, '--:--:--');
   const sub = h('div', { class: 'cd-sub' });
   contentRefs.push({ cd, sub, schedule, row });
-  return h('td', { class: 'next-cell' }, cd, sub);
+  return h('td', { class: 'next-cell' }, h('div', { class: 'cd-stack' }, cd, sub));
 }
 
 function scheduleBlock(schedule) {
@@ -1205,9 +1205,22 @@ window.addEventListener('themechange', syncThemeBtn);
 $('#theme-btn').addEventListener('click', () =>
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 
+const VIEW_I18N = {
+  home: 'nav.home', missions: 'nav.tracker', worldboss: 'nav.worldBoss', events: 'nav.events',
+  crafting: 'nav.crafting', mystery: 'nav.mystery', characters: 'nav.characters', settings: 'nav.settings',
+};
+function syncTopbarTitle() {
+  const el = $('#topbar-view');
+  if (!el) return;
+  const active = $('.nav-item[data-view][aria-current="page"]');
+  const key = (active && VIEW_I18N[active.dataset.view]) || 'nav.home';
+  el.setAttribute('data-i18n', key);
+  el.textContent = t(key);
+}
 function showView(name) {
   $$('.view').forEach((v) => { v.hidden = v.id !== `view-${name}`; });
   $$('.nav-item[data-view]').forEach((b) => b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'));
+  syncTopbarTitle();
   if (name === 'home') renderHome();
 }
 $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
@@ -1486,6 +1499,7 @@ function pushLabels() {
 
 /* ---------- Language ---------- */
 function applyLanguage() {
+  syncTopbarTitle();
   i18n.apply();
   syncThemeBtn();
   applyCollapsed();
@@ -1519,7 +1533,8 @@ els.hideDone.addEventListener('click', () => { filters.hideDone = !filters.hideD
 els.clear.addEventListener('click', clearFilters);
 els.refresh.addEventListener('click', () => loadData({ force: true }));
 if (els.retry) els.retry.addEventListener('click', () => loadData({ force: true }));
-$('#home-open').addEventListener('click', () => showView('missions'));
+const homeOpen = $('#home-open');
+if (homeOpen) homeOpen.addEventListener('click', () => showView('missions'));
 if ($('#app-toast')) $('#app-toast').addEventListener('click', () => { $('#app-toast').hidden = true; });
 $$('[data-goto]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.goto)));
 

@@ -44,7 +44,7 @@
         </button>
       </nav>
       <div class="side-foot">
-        <a class="nav-item" id="web-link" href="../" hidden>
+        <a class="nav-item" id="web-link" href="../" hidden data-i18n-attr="title:nav.getDesktop">
           <i data-icon="download"></i><span class="label" data-i18n="nav.getDesktop"></span>
         </a>
         <button type="button" class="nav-item" id="theme-btn">
@@ -66,6 +66,11 @@
       </section>
 
       <div class="topbar">
+        <div class="topbar-title">
+          <span class="topbar-app">Mir4Local</span>
+          <span class="topbar-sep" aria-hidden="true">/</span>
+          <span id="topbar-view" data-i18n="nav.home"></span>
+        </div>
         <div class="profile-menu" id="profile-menu">
           <button type="button" class="btn icon profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="title:nav.characters;aria-label:nav.characters"><i data-icon="user"></i></button>
           <div class="profile-dropdown" id="profile-dropdown" hidden>
@@ -100,29 +105,21 @@
         <div class="home-grid">
           <section class="panel">
             <div class="panel-head"><h3 data-i18n="h.next"></h3><span class="sub" id="next-scope"></span></div>
-            <div id="next-list"></div>
+            <div id="next-list" class="home-list"></div>
             <div class="empty" id="next-empty" hidden><p data-i18n="h.empty"></p></div>
             <div class="celebrate" id="next-done" hidden>
               <div class="confetti" id="done-confetti" aria-hidden="true"></div>
               <div class="celebrate-title" id="done-title"></div>
               <div class="sub" id="done-sub"></div>
             </div>
-            <div class="panel-foot"><button type="button" class="btn" id="home-open" data-i18n="h.viewAll"></button></div>
           </section>
 
+          <section class="panel home-extra">
+            <div class="panel-head"><h3 data-i18n="h.upcoming"></h3><span class="sub" data-i18n="h.upcomingSub"></span></div>
+            <div id="upcoming-list" class="home-list"></div>
+            <div class="empty" id="upcoming-empty" hidden><p data-i18n="h.emptyUpcoming"></p></div>
+          </section>
         </div>
-
-        <section class="panel home-extra">
-          <div class="panel-head"><h3 data-i18n="h.upcoming"></h3><span class="sub" data-i18n="h.upcomingSub"></span></div>
-          <div id="upcoming-list"></div>
-          <div class="empty" id="upcoming-empty" hidden><p data-i18n="h.emptyUpcoming"></p></div>
-          <div class="panel-foot quick-links">
-            <button type="button" class="btn small" data-goto="worldboss"><i data-icon="target"></i><span data-i18n="nav.worldBoss"></span></button>
-            <button type="button" class="btn small" data-goto="events"><i data-icon="calendar"></i><span data-i18n="nav.events"></span></button>
-            <button type="button" class="btn small" data-goto="crafting"><i data-icon="wrench"></i><span data-i18n="nav.crafting"></span></button>
-            <button type="button" class="btn small" data-goto="mystery"><i data-icon="help"></i><span data-i18n="nav.mystery"></span></button>
-          </div>
-        </section>
       </main>
 
       <main class="view" id="view-missions" hidden>
@@ -194,7 +191,7 @@
         <div class="view-head"><div><h2 data-i18n="wb.title"></h2><div class="sub" data-i18n="wb.sub"></div></div></div>
         <div class="panel">
           <div class="scroll">
-            <table>
+            <table class="schedule-table">
               <thead><tr><th data-i18n="th.boss"></th><th data-i18n="f.map"></th><th data-i18n="th.location"></th><th data-i18n="th.countdown"></th></tr></thead>
               <tbody id="wb-rows"></tbody>
             </table>
@@ -207,7 +204,7 @@
         <div class="view-head"><div><h2 data-i18n="ev.title"></h2><div class="sub" data-i18n="ev.sub"></div></div></div>
         <div class="panel">
           <div class="scroll">
-            <table>
+            <table class="schedule-table">
               <thead><tr><th data-i18n="th.event"></th><th data-i18n="f.map"></th><th data-i18n="th.location"></th><th data-i18n="th.countdown"></th></tr></thead>
               <tbody id="ev-rows"></tbody>
             </table>
