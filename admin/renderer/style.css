@@ -257,28 +257,19 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .badge-preview .badge-thumb { width: 64px; height: 64px; }
 .link-btn { color: var(--accent-strong); cursor: pointer; }
 .link-btn:hover { text-decoration: underline; }
-.badge-dialog { width: min(92vw, 1080px); max-height: 92vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.badge-dialog { width: fit-content; max-width: min(92vw, 720px); max-height: 92vh; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .badge-dialog::backdrop { background: rgba(5, 8, 12, .6); }
-.badge-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
-.badge-dialog-head h2 { margin: 0; font-size: 17px; }
-.badge-dialog-body { display: grid; place-items: center; min-height: 220px; max-height: 78vh; margin: 14px 16px 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); overflow: auto; }
-.badge-dialog-body img { max-width: 100%; max-height: 72vh; object-fit: contain; image-rendering: auto; transition: width .16s ease, height .16s ease; }
-.badge-dialog-body .empty { padding: 20px; }
-.badge-dialog > .sub { padding: 0 16px 16px; }
+.badge-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.badge-dialog-head h2 { margin: 0; max-width: min(70vw, 460px); font-size: 16px; overflow-wrap: anywhere; }
+.badge-dialog-head .btn { flex: none; }
+.badge-dialog-body { display: grid; place-items: center; min-height: 0; margin: 0; padding: 0; border-radius: 10px; background: var(--raised); overflow: hidden; }
+.badge-dialog-body img { display: block; width: auto; height: auto; max-width: min(84vw, 680px); max-height: 72vh; object-fit: contain; image-rendering: auto; }
+.badge-dialog-body .empty { min-width: 240px; padding: 24px 18px; text-align: center; }
 .pub-preview-box { display: grid; gap: 6px; margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
 .pub-preview-lines { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .backup-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-/* ---------- Badge zoom ---------- */
-.badge-dialog-body img[data-zoom="2"] { width: 640px; height: auto; max-width: none; max-height: none; }
-.badge-dialog-body img[data-zoom="4"] { width: 1280px; height: auto; max-width: none; max-height: none; }
-.zoom-controls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 0 14px; }
-.zoom-controls span { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
-.badge-dialog:fullscreen { width: 100vw; max-width: none; height: 100vh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; }
-.badge-dialog:fullscreen .badge-dialog-head { flex: none; padding: 14px 18px 0; }
-.badge-dialog:fullscreen .badge-dialog-body { flex: 1; min-height: 0; max-height: none; margin: 12px 18px; }
-.badge-dialog:fullscreen .zoom-controls { flex: none; padding: 0 18px 18px; }
 @media (prefers-reduced-motion: reduce) {
   html, .view { scroll-behavior: auto; }
   .section-dialog[open], .badge-dialog[open] { animation: none; }

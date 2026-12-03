@@ -243,23 +243,13 @@
 
   <dialog id="badge-dialog" class="badge-dialog" aria-labelledby="badge-dialog-title">
     <div class="badge-dialog-head">
-      <h2 id="badge-dialog-title">Summon Badge Image</h2>
-      <div class="row-actions">
-        <a class="btn small" id="badge-open-full" href="#" target="_blank" rel="noopener noreferrer">Open full size</a>
-        <button type="button" class="btn icon" id="badge-close" aria-label="Close" title="Close">×</button>
-      </div>
+      <h2 id="badge-dialog-title"></h2>
+      <button type="button" class="btn icon" id="badge-close" aria-label="Close" title="Close">×</button>
     </div>
     <div class="badge-dialog-body">
-      <img id="badge-dialog-img" alt="" data-zoom="1" />
+      <img id="badge-dialog-img" alt="" />
       <div id="badge-dialog-empty" class="empty" hidden><p>No badge image has been uploaded yet.</p></div>
     </div>
-    <div class="zoom-controls">
-      <button type="button" class="btn small" id="badge-zoom-out" aria-label="Zoom out">−</button>
-      <span id="badge-zoom-level">1×</span>
-      <button type="button" class="btn small" id="badge-zoom-in" aria-label="Zoom in">+</button>
-      <button type="button" class="btn small" id="badge-fullscreen">Full screen</button>
-    </div>
-    <div class="sub" id="badge-dialog-name"></div>
   </dialog>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>

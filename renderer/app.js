@@ -848,17 +848,13 @@ function openBadgeDialog(c, label) {
   const img = $('#badge-dialog-img');
   const empty = $('#badge-dialog-empty');
   const src = safeImageUrl(c.badgeImage);
-  $('#badge-dialog-name').textContent = label || '';
-  const full = $('#badge-open-full');
-  if (src) { full.hidden = false; full.href = src; } else { full.hidden = true; full.removeAttribute('href'); }
-  const zoomLevel = $('#badge-zoom-level');
-  const resetZoom = () => { img.dataset.zoom = '1'; if (zoomLevel) zoomLevel.textContent = '1×'; };
-  resetZoom();
+  const name = label || t('cr.badge');
+  $('#badge-dialog-title').textContent = name;
   img.onerror = () => { img.hidden = true; empty.hidden = false; };
   if (src) {
     img.hidden = true;
     img.src = src;
-    img.alt = label || '';
+    img.alt = name;
     img.hidden = false;
     empty.hidden = true;
   } else {
@@ -1077,28 +1073,6 @@ $('#char-form').addEventListener('submit', (e) => {
 $('#c-cancel').addEventListener('click', () => dlg.close());
 $('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
 $('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-
-const badgeZoomIn = $('#badge-zoom-in');
-const badgeZoomOut = $('#badge-zoom-out');
-const badgeFullscreen = $('#badge-fullscreen');
-function badgeZoom(factor) {
-  const img = $('#badge-dialog-img');
-  const lvl = $('#badge-zoom-level');
-  const cur = Number(img.dataset.zoom || 1);
-  const steps = [1, 2, 4];
-  const idx = steps.indexOf(cur);
-  const ni = Math.min(steps.length - 1, Math.max(0, idx + (factor > 1 ? 1 : -1)));
-  img.dataset.zoom = String(steps[ni]);
-  if (lvl) lvl.textContent = steps[ni] + '×';
-}
-if (badgeZoomIn) badgeZoomIn.addEventListener('click', () => badgeZoom(2));
-if (badgeZoomOut) badgeZoomOut.addEventListener('click', () => badgeZoom(0.5));
-if (badgeFullscreen) badgeFullscreen.addEventListener('click', () => {
-  const dlg = $('#badge-dialog');
-  if (!dlg || !dlg.requestFullscreen) return;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else dlg.requestFullscreen().catch(() => {});
-});
 
 const profileBtn = $('#profile-btn');
 const profileDd = $('#profile-dropdown');
