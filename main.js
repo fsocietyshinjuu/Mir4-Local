@@ -9,6 +9,8 @@ const GITHUB_REPO = 'Mir4-Local';
 const DATA_BRANCH = 'main';
 const MISSIONS_URL =
   `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${DATA_BRANCH}/data/missions.json`;
+const FORUM_URL =
+  `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${DATA_BRANCH}/data/forum.json`;
 
 const ICON = path.join(__dirname, 'renderer', 'assets', 'icon.png');
 
@@ -216,6 +218,36 @@ ipcMain.handle('missions:load', async (_e, opts = {}) => {
     return { ok: true, source: 'cache', data, error: lastErr && lastErr.message };
   } catch {}
   return { ok: false, error: (lastErr && lastErr.message) || 'Could not load mission data' };
+});
+
+const forumCacheFile = () => path.join(app.getPath('userData'), 'forum-cache.json');
+let cachedForumEtag = '';
+ipcMain.handle('forum:load', async (_e, opts = {}) => {
+  const force = !!opts.force;
+  const headers = force || !cachedForumEtag || !fs.existsSync(forumCacheFile()) ? {} : { 'If-None-Match': cachedForumEtag };
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(`${FORUM_URL}?t=${Date.now()}`, { headers, signal: AbortSignal.timeout(10000), cache: 'no-store' });
+      if (res.status === 304) return { ok: true, source: 'online', unchanged: true, data: JSON.parse(fs.readFileSync(forumCacheFile(), 'utf8')) };
+      if (res.status === 404) return { ok: true, source: 'empty', data: {} };
+      if (!res.ok) throw new Error(`Server replied ${res.status}`);
+      const data = await res.json();
+      try {
+        fs.writeFileSync(forumCacheFile(), JSON.stringify(data));
+        const etag = res.headers.get('etag');
+        if (etag) cachedForumEtag = etag;
+      } catch {}
+      return { ok: true, source: 'online', data };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 2) await wait(300 * (attempt + 1));
+    }
+  }
+  try {
+    return { ok: true, source: 'cache', data: JSON.parse(fs.readFileSync(forumCacheFile(), 'utf8')), error: lastErr && lastErr.message };
+  } catch {}
+  return { ok: false, error: (lastErr && lastErr.message) || 'Could not load forum results' };
 });
 
 /* ---------- App auto-update ---------- */

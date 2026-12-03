@@ -775,6 +775,7 @@ function renderHome() {
     return row;
   }));
   $('#next-done').hidden = !allDone;
+  $('#next-list').hidden = allDone;
   $('#next-empty').hidden = allDone || top.length > 0;
   if (allDone) {
     const msg = celebration();
@@ -912,6 +913,113 @@ function renderContent() {
   renderEvents();
   renderCrafting();
   renderMystery();
+}
+
+/* ---------- Curated guides (written for Mir4Local, no external links) ---------- */
+const GUIDE_CATS = [
+  { id: 'all', key: 'gu.all' },
+  { id: 'schedules', key: 'gu.schedules' },
+  { id: 'bosses', key: 'nav.worldBoss' },
+  { id: 'events', key: 'nav.events' },
+  { id: 'crafting', key: 'nav.crafting' },
+  { id: 'tips', key: 'gu.tips' },
+];
+const GUIDES = [
+  { id: 'server-time', cat: 'schedules', titleKey: 'gu.g1t', descKey: 'gu.descSchedules', body: ['gu.g1p1', 'gu.g1p2'] },
+  { id: 'boss-favorites', cat: 'bosses', titleKey: 'gu.g2t', descKey: 'gu.descBosses', body: ['gu.g2p1', 'gu.g2p2'] },
+  { id: 'event-windows', cat: 'events', titleKey: 'gu.g3t', descKey: 'gu.descEvents', body: ['gu.g3p1', 'gu.g3p2'] },
+  { id: 'badges', cat: 'crafting', titleKey: 'gu.g4t', descKey: 'gu.descCrafting', body: ['gu.g4p1', 'gu.g4p2'] },
+  { id: 'weekly', cat: 'tips', titleKey: 'gu.g5t', descKey: 'gu.descTips', body: ['gu.g5p1', 'gu.g5p2'] },
+  { id: 'reminders', cat: 'tips', titleKey: 'gu.g6t', descKey: 'gu.descTips', body: ['gu.g6p1', 'gu.g6p2'] },
+];
+const guideFilter = { cat: 'all' };
+let currentGuide = null;
+function paintGuideDialog(g) {
+  const cat = GUIDE_CATS.find((c) => c.id === g.cat);
+  $('#guide-dialog-title').textContent = t(g.titleKey);
+  $('#guide-dialog-cat').textContent = cat ? t(cat.key) : '';
+  $('#guide-dialog-body').replaceChildren(...g.body.map((key) => h('p', {}, t(key))));
+}
+function openGuideDialog(g) {
+  currentGuide = g;
+  paintGuideDialog(g);
+  const dlg = $('#guide-dialog');
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+function renderGuides() {
+  const q = (($('#guide-search') || {}).value || '').trim().toLowerCase();
+  const cats = $('#guide-cats');
+  if (!cats) return;
+  cats.replaceChildren(...GUIDE_CATS.map((c) => h('button', {
+    type: 'button', class: 'fchip', 'aria-pressed': String(guideFilter.cat === c.id),
+    onclick: () => { guideFilter.cat = c.id; renderGuides(); },
+  }, t(c.key))));
+
+  const list = GUIDES.filter((g) => {
+    if (!q && guideFilter.cat !== 'all' && g.cat !== guideFilter.cat) return false;
+    if (!q) return true;
+    return `${t(g.titleKey)} ${t(g.descKey)} ${g.body.map(t).join(' ')}`.toLowerCase().includes(q);
+  });
+  $('#guide-grid').replaceChildren(...list.map((g) => {
+    const cat = GUIDE_CATS.find((c) => c.id === g.cat);
+    return h('button', { type: 'button', class: 'guide-card', onclick: () => openGuideDialog(g) },
+      h('div', { class: 'guide-card-top' },
+        h('span', { class: 'guide-cat' }, cat ? t(cat.key) : ''),
+        h('span', { class: 'guide-source' }, 'Mir4Local')),
+      h('h3', {}, t(g.titleKey)),
+      h('p', { class: 'sub' }, t(g.descKey)),
+      h('span', { class: 'guide-open' }, t('gu.open'), icon('book')));
+  }));
+  $('#guide-empty').hidden = list.length > 0;
+}
+
+/* ---------- Official community results ---------- */
+let forumData = null;
+function coCard(raw) {
+  const m = String(raw || '').match(/^([A-Z0-9]+)\s+(.+)$/);
+  return h('div', { class: 'co-card' },
+    h('span', { class: 'co-server' }, m ? m[1] : '—'),
+    h('span', { class: 'co-clan' }, m ? m[2] : (raw || '—')));
+}
+function renderCommunity() {
+  const d = forumData || {};
+  const updated = $('#co-updated');
+  if (updated) updated.textContent = d.updatedAt ? t('co.updated', { date: new Date(d.updatedAt).toLocaleDateString([i18n.lang]) }) : '';
+  const round = $('#co-round');
+  if (round) round.textContent = (d.sabukClash && d.sabukClash.round) || '';
+
+  const rankRows = (d.rankings || []).slice(0, 10);
+  $('#co-rank-rows').replaceChildren(...rankRows.map((r) => h('tr', {},
+    h('td', { class: 'num' }, r[0]), h('td', { class: 'name' }, r[1]), h('td', {}, r[2]),
+    h('td', {}, r[3]), h('td', { class: 'co-power' }, r[4]))));
+
+  $('#co-hidden-rows').replaceChildren(...(d.hiddenValley || []).map((r) => h('tr', {},
+    h('td', { class: 'name' }, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {}, r[3]))));
+
+  $('#co-castle-groups').replaceChildren(...(d.castleSiege || []).map((group) =>
+    h('div', { class: 'co-group' }, ...(group || []).flat().filter((x) => x !== '- -').map(coCard))));
+
+  $('#co-sabuk-groups').replaceChildren(...((d.sabukClash && d.sabukClash.gateways) || []).map((group, i) =>
+    h('div', { class: 'co-group' },
+      h('h4', {}, `${t('co.gateway')} ${i + 1}`),
+      ...(group || []).flat().map(coCard))));
+
+  const any = rankRows.length || (d.hiddenValley || []).length || (d.castleSiege || []).length || (d.sabukClash && d.sabukClash.gateways || []).length;
+  $('#co-empty').hidden = !!any;
+  $('#co-content').hidden = !any;
+}
+async function loadForumData(force = false) {
+  if (!window.desktop || !window.desktop.loadForum) return;
+  const btn = $('#co-refresh');
+  if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try {
+    const res = await window.desktop.loadForum({ force });
+    if (res && res.ok) { forumData = res.data || {}; renderCommunity(); }
+  } catch {}
+  finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('busy'); }
+  }
 }
 
 /* ---------- Filters (dropdowns) ---------- */
@@ -1073,6 +1181,9 @@ $('#char-form').addEventListener('submit', (e) => {
 $('#c-cancel').addEventListener('click', () => dlg.close());
 $('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
 $('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#guide-close').addEventListener('click', () => $('#guide-dialog').close());
+$('#guide-done').addEventListener('click', () => $('#guide-dialog').close());
+$('#guide-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 const profileBtn = $('#profile-btn');
 const profileDd = $('#profile-dropdown');
@@ -1207,7 +1318,8 @@ $('#theme-btn').addEventListener('click', () =>
 
 const VIEW_I18N = {
   home: 'nav.home', missions: 'nav.tracker', worldboss: 'nav.worldBoss', events: 'nav.events',
-  crafting: 'nav.crafting', mystery: 'nav.mystery', characters: 'nav.characters', settings: 'nav.settings',
+  crafting: 'nav.crafting', mystery: 'nav.mystery', guides: 'nav.guides', community: 'nav.community',
+  characters: 'nav.characters', settings: 'nav.settings',
 };
 function syncTopbarTitle() {
   const el = $('#topbar-view');
@@ -1512,6 +1624,9 @@ function applyLanguage() {
   render();
   renderContent();
   renderHome();
+  renderGuides();
+  renderCommunity();
+  if (currentGuide && $('#guide-dialog').open) paintGuideDialog(currentGuide);
   pushLabels();
   updateDataStatus();
   if (lastUpdate) showUpdate(lastUpdate);
@@ -1537,6 +1652,8 @@ const homeOpen = $('#home-open');
 if (homeOpen) homeOpen.addEventListener('click', () => showView('missions'));
 if ($('#app-toast')) $('#app-toast').addEventListener('click', () => { $('#app-toast').hidden = true; });
 $$('[data-goto]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.goto)));
+if ($('#guide-search')) $('#guide-search').addEventListener('input', renderGuides);
+$('#co-refresh').addEventListener('click', () => loadForumData(true));
 
 document.addEventListener('keydown', (e) => {
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
@@ -1588,8 +1705,11 @@ buildSettings();
 render();
 renderContent();
 renderHome();
+renderGuides();
+renderCommunity();
 pushLabels();
 loadData();
+loadForumData();
 setInterval(() => { tick(); checkReminders(); }, 1000);
 setInterval(loadData, REFRESH_MS);
 

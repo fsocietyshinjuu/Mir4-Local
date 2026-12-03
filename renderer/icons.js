@@ -26,6 +26,7 @@
     user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
     copy: 'M9 9h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z|M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
     help: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z|M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7|M12 17h.01',
+    book: 'M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z|M8 3v16|M11 8h4|M11 12h4',
   };
   window.icon = function (name) {
     const svg = document.createElementNS(NS, 'svg');

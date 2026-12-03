@@ -34,6 +34,12 @@
         <button type="button" class="nav-item" data-view="mystery" aria-current="false" data-i18n-attr="title:nav.mystery">
           <i data-icon="help"></i><span class="label" data-i18n="nav.mystery"></span>
         </button>
+        <button type="button" class="nav-item" data-view="guides" aria-current="false" data-i18n-attr="title:nav.guides">
+          <i data-icon="book"></i><span class="label" data-i18n="nav.guides"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="community" aria-current="false" data-i18n-attr="title:nav.community">
+          <i data-icon="grid"></i><span class="label" data-i18n="nav.community"></span>
+        </button>
         <div class="nav-label" data-i18n="nav.account"></div>
         <button type="button" class="nav-item" data-view="characters" aria-current="false" data-i18n-attr="title:nav.characters">
           <i data-icon="user"></i><span class="label" data-i18n="nav.characters"></span>
@@ -239,6 +245,48 @@
         </div>
       </main>
 
+      <main class="view" id="view-guides" hidden>
+        <div class="view-head"><div><h2 data-i18n="gu.title"></h2><div class="sub" data-i18n="gu.sub"></div></div></div>
+        <div class="filters">
+          <label class="fsel"><span class="flabel" data-i18n="gu.search"></span>
+            <div class="search"><i data-icon="search"></i><input id="guide-search" class="field" type="search" data-i18n-attr="placeholder:gu.search;aria-label:gu.search" /></div>
+          </label>
+          <div class="fchips" id="guide-cats"></div>
+        </div>
+        <div class="guide-grid" id="guide-grid"></div>
+        <div class="empty" id="guide-empty" hidden><p data-i18n="gu.empty"></p></div>
+      </main>
+
+      <main class="view" id="view-community" hidden>
+        <div class="view-head">
+          <div><h2 data-i18n="co.title"></h2><div class="sub"><span data-i18n="co.sub"></span> · <span id="co-updated"></span></div></div>
+          <div class="head-tools"><button type="button" class="btn small" id="co-refresh"><i data-icon="refresh"></i><span data-i18n="s.refresh"></span></button></div>
+        </div>
+        <div class="empty" id="co-empty" hidden><p data-i18n="co.noData"></p></div>
+        <div id="co-content">
+          <section class="panel co-panel">
+            <div class="panel-head"><h3 data-i18n="co.top10"></h3></div>
+            <div class="scroll"><table class="co-table"><thead><tr>
+              <th data-i18n="co.rank"></th><th data-i18n="co.character"></th><th data-i18n="c.server"></th><th data-i18n="c.clan"></th><th data-i18n="co.power"></th>
+            </tr></thead><tbody id="co-rank-rows"></tbody></table></div>
+          </section>
+          <section class="panel co-panel">
+            <div class="panel-head"><h3 data-i18n="co.hidden"></h3></div>
+            <div class="scroll"><table class="co-table"><thead><tr>
+              <th data-i18n="c.server"></th><th data-i18n="co.bicheon"></th><th data-i18n="co.snake"></th><th data-i18n="co.redmoon"></th>
+            </tr></thead><tbody id="co-hidden-rows"></tbody></table></div>
+          </section>
+          <section class="panel co-panel">
+            <div class="panel-head"><h3 data-i18n="co.castle"></h3></div>
+            <div class="co-groups" id="co-castle-groups"></div>
+          </section>
+          <section class="panel co-panel">
+            <div class="panel-head"><h3 data-i18n="co.sabuk"></h3><span class="sub" id="co-round"></span></div>
+            <div class="co-groups" id="co-sabuk-groups"></div>
+          </section>
+        </div>
+      </main>
+
       <main class="view" id="view-characters" hidden>
         <div class="view-head">
           <div>
@@ -305,6 +353,16 @@
       <img id="badge-dialog-img" alt="" />
       <div id="badge-dialog-empty" class="empty" hidden><p data-i18n="cr.noImageModal"></p></div>
     </div>
+  </dialog>
+
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title">
+    <div class="guide-dialog-head">
+      <span id="guide-dialog-cat" class="guide-cat"></span>
+      <button type="button" class="btn icon" id="guide-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>
+    </div>
+    <h2 id="guide-dialog-title"></h2>
+    <div id="guide-dialog-body" class="guide-dialog-body"></div>
+    <div class="dialog-foot"><button type="button" class="btn" id="guide-done" data-i18n="cr.close"></button></div>
   </dialog>
 
   <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>

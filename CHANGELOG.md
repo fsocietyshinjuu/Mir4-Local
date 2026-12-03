@@ -13,6 +13,8 @@ All notable changes to Mir4Local. The newest version is first.
 - Badge uploads now keep the original PNG, JPEG or WebP resolution instead of shrinking to 256×256 WebP, so badge images stay sharp.
 - Public Home removes the character card and adds a top-right profile menu for switching characters and viewing character info.
 - Added smoother hover, row, dialog and popup transitions across the public app and Admin.
+- Added a **Curated Guides** library with original in-app articles in all 12 languages — no external guide links.
+- Added a **Community** view showing official top-10 power rankings, Hidden Valley Capture, Bicheon Castle Siege and Sabuk Clash results from a published snapshot.
 
 ## 1.1.0
 
