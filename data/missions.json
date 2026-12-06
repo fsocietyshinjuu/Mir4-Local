@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T05:38:24.150Z",
+  "updatedAt": "2026-12-06T18:56:10.341Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -3656,6 +3656,42 @@
       "npc": "Yong Monki",
       "npcLocation": "[Layer 3 World 8] Pakua Stonehall",
       "summonLocation": "[Layer 3 World 8] Abandoned Mine 3F"
+    },
+    {
+      "id": "mxc75al0yt0zqa",
+      "boss": "Redmoon Ghost Wolf",
+      "badge": "Redmoon Ghost Wolf Summoning Scroll",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxc75al0yt0zqa.png",
+      "npc": "Right Hand",
+      "npcLocation": "[Layer 3 World 7] Redmoon Gorge 2F",
+      "summonLocation": "[Layer 3 World 7] Redmoon Gorge 2F"
+    },
+    {
+      "id": "mxc79vhgdi914s",
+      "boss": "Empowered Gorefiend",
+      "badge": "Empowered Gorefiend Summoning Scroll",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxc79vhgdi914s.png",
+      "npc": "Right Hand",
+      "npcLocation": "[Layer 3 World 7] Redmoon Gorge 2F",
+      "summonLocation": "[Layer 3 World 7] Redmoon Gorge 3F"
+    },
+    {
+      "id": "mxc7ay8zmj552w",
+      "boss": "Main Quest",
+      "badge": "Specter Guiding Lantern",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxc7ay8zmj552w.png",
+      "npc": "Soul Guide",
+      "npcLocation": "[Layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Seocheon Trading Post"
+    },
+    {
+      "id": "mxc7c8upl74zik",
+      "boss": "Jangryang",
+      "badge": "Jangryang Summoning Scroll",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxc7c8upl74zik.png",
+      "npc": "Soul Guided",
+      "npcLocation": "[Layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Seocheon Trading Post"
     }
   ],
   "mystery": [],
