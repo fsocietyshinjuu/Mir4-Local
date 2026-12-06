@@ -169,7 +169,7 @@ ipcMain.handle('github:preview', async (_e, data) => {
   if (!s.token) return { ok: false, error: 'Add your GitHub token in Settings first.' };
   try {
     const existing = await ghGet(s);
-    const empty = { missions: [], worldBosses: [], events: [], crafting: [], mystery: [] };
+    const empty = { missions: [], worldBosses: [], events: [], crafting: [], mystery: [], announcements: [] };
     const changes = summarizeChanges(existing ? existing.data : empty, data);
     return {
       ok: true,
@@ -205,7 +205,7 @@ ipcMain.handle('github:backups', async () => {
       index: i,
       updatedAt: b.updatedAt,
       savedAt: b.savedAt,
-      counts: Object.fromEntries(['missions', 'worldBosses', 'events', 'crafting', 'mystery']
+      counts: Object.fromEntries(['missions', 'worldBosses', 'events', 'crafting', 'mystery', 'announcements']
         .map((k) => [k, Array.isArray(b.data && b.data[k]) ? b.data[k].length : 0])),
     })),
   };
@@ -225,6 +225,38 @@ ipcMain.handle('github:rollback', async (_e, index) => {
     return { ok: true, updatedAt: result.updatedAt };
   } catch (err) {
     return { ok: false, error: err.message };
+  }
+});
+
+/* ---------- Published community results (read-only dashboard stats) ---------- */
+const FORUM_FILE = 'data/forum.json';
+const forumCounts = (d) => {
+  const cards = (group) => (Array.isArray(group) ? group : []).flat().filter((x) => x && x !== '- -').length;
+  const sabuk = d && d.sabukClash;
+  return {
+    rankings: Array.isArray(d && d.rankings) ? d.rankings.length : 0,
+    hiddenValley: Array.isArray(d && d.hiddenValley) ? d.hiddenValley.length : 0,
+    castleSiege: Array.isArray(d && d.castleSiege) ? d.castleSiege.reduce((n, g) => n + cards(g), 0) : 0,
+    sabukClash: sabuk && Array.isArray(sabuk.gateways) ? sabuk.gateways.reduce((n, g) => n + cards(g), 0) : 0,
+  };
+};
+
+ipcMain.handle('admin:forumStats', async () => {
+  const s = getSettings();
+  try {
+    if (s.token) {
+      const j = await ghGetFile(s, FORUM_FILE);
+      if (j) {
+        const data = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8'));
+        return { ok: true, counts: forumCounts(data), updatedAt: data.updatedAt || '' };
+      }
+    }
+  } catch {}
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', FORUM_FILE), 'utf8'));
+    return { ok: true, counts: forumCounts(data), updatedAt: data.updatedAt || '' };
+  } catch (err) {
+    return { ok: false, error: 'Community results have not been published yet.' };
   }
 });
 

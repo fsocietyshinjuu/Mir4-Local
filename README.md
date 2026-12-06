@@ -33,14 +33,18 @@
 | ⏱️ **Live countdowns** | See exactly when each boss spawns next, in your own time zone. |
 | 🟠🟢 **Spawning and spawned highlights** | Bosses about to spawn glow orange, bosses that just spawned glow green. |
 | 🔔 **Toasts and sounds** | A small card in the corner (never stealing focus) plus a chime before, at, and after a spawn. |
-| 🏠 **Home dashboard** | What is spawning soon, what is live, upcoming world bosses and events, and your daily, weekly and monthly progress. |
-| 🐉 **World Boss** | Weekly world boss schedules with boss, map, area, location and spawn times. |
-| 🎪 **Events** | Event schedules with multiple maps, areas and locations. |
-| 🛠️ **Crafting** | Summon badges with admin-uploaded images, crafting NPCs and summon locations. |
+| 🏠 **Home dashboard** | What is spawning soon, what is live, upcoming world bosses and events, your daily, weekly and monthly progress, and a top-right profile menu for switching characters. |
+| 🐉 **World Boss** | Weekly world boss schedules with boss, map, area, location and spawn times, ordered live-first with a single current or next occurrence. |
+| 🗓️ **My boss schedule** | Add your own World Boss location, day and time for each character, with edit/delete actions and the same reminders as published bosses. |
+| 🎪 **Events** | Event schedules with multiple maps, areas and locations, including limited-time windows such as `Wed 21:30–22:30` that show **Live now** with an end time. |
+| 🛠️ **Crafting** | Summon badges with admin-uploaded images, crafting NPCs, summon locations and full-size badge previews. |
 | 📜 **Mystery** | Mystery scroll lists and tutorial links, one entry per mystery. |
-| 🧑‍🤝‍🧑 **A list per character** | Separate favorites and progress for every character, with IGN, class, server, alliance and clan. |
+| 🧭 **Curated Guides** | Original in-app guides on server time, schedules, crafting and reminders, written for MIR4 players in all 12 languages — no external links. |
+| 🏆 **Community Results** | Official Top 10 power rankings, Hidden Valley Capture, Bicheon Castle Siege and Sabuk Clash results, with tabs, search and server, region and gateway filters. |
+| 📣 **Announcements** | Admin announcements appear in a translated modal the next time you open the app, once per announcement. |
+| 🧑‍🤝‍🧑 **A list per character** | Separate favorites, progress and personal boss schedules for every character, with IGN, class, server, alliance and clan. |
 | 🎲 **Random and respawn bosses** | Bosses without fixed times are labelled "Random spawn" or "Respawns after kill". |
-| 🌍 **12 languages** | Full UI translations, plus published boss, mission, map, area and location names. |
+| 🌍 **12 languages** | Full UI translations, published boss, mission, map, area and location names, and the Curated Guides. |
 | 🌗 **Light and dark** | Follows your system or your choice. |
 | 🪟 **Tray mode** | Close the window and keep reminders running from the system tray. |
 | 🔄 **Always current** | Data refreshes with ETag checks and retries, then falls back to cached or bundled data when offline. |
@@ -92,7 +96,7 @@ flowchart LR
     D --> F["🔔 Browser notification"]
 ```
 
-The admin app is a private tool that edits `data/missions.json` in this repository. The desktop and web apps read that file, so new content reaches everyone without a new release.
+The admin app is a private tool that edits `data/missions.json` in this repository. The desktop and web apps read that file, plus the published `data/forum.json` community snapshot, so new content reaches everyone without a new release.
 
 <details>
 <summary><b>📄 Data format</b></summary>
@@ -150,11 +154,16 @@ The admin app is a private tool that edits `data/missions.json` in this reposito
   ],
   "mystery": [
     { "id": "my1", "name": "Ancient Mystery", "scrolls": ["Scroll of Fire"], "tutorial": "https://…" }
+  ],
+  "announcements": [
+    { "id": "an1", "title": "Server maintenance", "body": "Brief downtime on Wednesday.", "active": true }
   ]
 }
 ```
 
 `days` are `0`–`6` (Sunday–Saturday), short names such as `"Wed"`, or `"*"` for every day; `24:00` means midnight at the end of that day. Events can have several areas, each with its own schedule. A schedule entry can include `endTime` for a limited-time window (for example `Wed 21:30–22:30`); while the window is open the countdown shows **Live now** with the end time. Windows that pass midnight roll over to the next day. The Home dashboard starts showing a world boss or event 10 minutes before it occurs, and the World Boss and Events tabs show only the current or next occurrence with a Missions-style countdown. Missions saved before `spawnMode` existed keep working: they are treated as `scheduled`.
+
+Active `announcements` appear in a translated modal the next time the app opens, once per announcement. Community results come from a separate published `data/forum.json` snapshot. Personal World Boss schedules are **not** published data: they are stored locally per character, so other users never see them.
 
 Badge images are uploaded in **Admin → Crafting**, never pasted as URLs. The admin uploads the original PNG, JPEG or WebP (up to 12 MB) unchanged to `data/assets/badges/`, and stores the returned URL in `badgeImage`; keeping the original resolution means badge previews stay sharp. Replacing or removing an image deletes the old asset. The Publish tab previews changes, validates the data and keeps the last 10 published versions available for one-click rollback.
 
@@ -168,7 +177,7 @@ Badge images are uploaded in **Admin → Crafting**, never pasted as URLs. The a
 
 English · 한국어 · 日本語 · 简体中文 · 繁體中文 · ไทย · Bahasa Indonesia · Tiếng Việt · Deutsch · Español · Português · Русский
 
-Pick yours in **Settings → Language**. The first launch follows your system language. The UI and the published boss, mission, map, area and location names are translated in all 12 languages.
+Pick yours in **Settings → Language**. The first launch follows your system language. The UI, the published boss, mission, map, area and location names, and the in-app **Curated Guides** are translated in all 12 languages.
 
 **Why are translations stored in the data instead of translated live in the browser?**
 
@@ -230,7 +239,7 @@ npm start            # the private admin tool (needs a GitHub token to publish)
 └── .github/workflows/         release build and website deploy
 ```
 
-Releases are built by GitHub Actions when you push a tag such as `v1.1.0`. The tag must match the `version` in `package.json`. Landing page changes deploy on a push to `main` that touches `docs/**`, `renderer/**` or the Pages workflow.
+Releases are built by GitHub Actions when you push a tag such as `v1.2.0`. The tag must match the `version` in `package.json`. Landing page changes deploy on a push to `main` that touches `docs/**`, `renderer/**` or the Pages workflow.
 
 </details>
 
@@ -280,7 +289,7 @@ The last mission data is saved on your computer, and the app ships with a bundle
 <summary><b>Where is my data stored?</b></summary>
 <br>
 
-Favorites, characters and progress stay on your own computer (or browser). Nothing you enter is sent anywhere. The app only downloads the published mission data.
+Favorites, characters, progress and personal World Boss schedules stay on your own computer (or browser). Nothing you enter is sent anywhere. The app only downloads the published mission and community data.
 
 </details>
 

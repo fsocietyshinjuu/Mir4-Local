@@ -102,7 +102,7 @@ function validateData(raw) {
   const str = (v) => (typeof v === 'string' ? v.trim() : '');
   const arr = (v) => (Array.isArray(v) ? v : []);
   const cleanList = (key, clean) => arr(raw[key]).map(clean).filter(Boolean);
-  const out = { ...raw, missions: [], worldBosses: [], events: [], crafting: [], mystery: [] };
+  const out = { ...raw, missions: [], worldBosses: [], events: [], crafting: [], mystery: [], announcements: [] };
 
   if (Number.isFinite(raw.utcOffset)) out.utcOffset = Math.max(-840, Math.min(840, raw.utcOffset));
   else delete out.utcOffset;
@@ -158,6 +158,13 @@ function validateData(raw) {
     return { ...rec, scrolls: arr(m.scrolls).map(String).filter(Boolean), tutorial };
   });
 
+  out.announcements = cleanList('announcements', (a) => {
+    if (!a || typeof a !== 'object') { warn(); return null; }
+    const title = str(a.title);
+    if (!title) { warn(); return null; }
+    return { ...a, id: str(a.id) || newId(), title, body: str(a.body), active: a.active !== false };
+  });
+
   return { ok: true, data: out, warnings };
 }
 
@@ -176,6 +183,7 @@ const saved = readJson(STORE_KEY, {});
 const state = {
   favorites: saved.favorites || {},
   completed: saved.completed || {},
+  customWorldBosses: Array.isArray(saved.customWorldBosses) ? saved.customWorldBosses : [],
   characters: Array.isArray(saved.characters)
     ? saved.characters.map((c) => ({ ...c, favorites: c.favorites || {}, completed: c.completed || {} })) : [],
   activeId: saved.activeId || '',
@@ -183,6 +191,11 @@ const state = {
 if (state.characters.length && !state.characters.some((c) => c.id === state.activeId)) state.activeId = state.characters[0].id;
 const saveState = () => writeJson(STORE_KEY, state);
 const profile = () => state.characters.find((c) => c.id === state.activeId) || state;
+const customWorldBosses = () => {
+  const p = profile();
+  if (!Array.isArray(p.customWorldBosses)) p.customWorldBosses = [];
+  return p.customWorldBosses;
+};
 
 /* ---------- Time helpers ---------- */
 const hour12 = () => (prefs.timeFormat === '12' ? true : prefs.timeFormat === '24' ? false : undefined);
@@ -311,6 +324,22 @@ function nextSchedule(schedule, offsetMin, now = Date.now()) {
   const detail = nextScheduleDetail(schedule, offsetMin, now);
   return detail ? detail.at : Infinity;
 }
+function scheduleOccurrences(schedule, offsetMin, now = Date.now()) {
+  const out = [];
+  for (const e of scheduleParts(schedule)) {
+    for (let d = -1; d < 8; d++) {
+      const local = new Date(now + d * DAY + offsetMin * 60000);
+      const idx = local.getUTCDay();
+      if (!e.days.some((x) => x === '*' || x === 'Daily' || dayIndex(x) === idx)) continue;
+      for (const tm of e.times) {
+        const p = parseClock(tm);
+        if (!p) continue;
+        out.push(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + p.nextDay, p.h, p.m) - offsetMin * 60000);
+      }
+    }
+  }
+  return out.sort((a, b) => a - b);
+}
 function activeWindow(schedule, offsetMin, now = Date.now()) {
   let best = null;
   for (const e of scheduleParts(schedule)) {
@@ -378,6 +407,7 @@ let worldBosses = [];
 let events = [];
 let crafting = [];
 let mystery = [];
+let announcements = [];
 let meta = {};
 let lastSig = '';
 let loaded = false;
@@ -810,26 +840,107 @@ function scheduleBlock(schedule) {
     : h('div', { class: 'sched-line muted' }, t('sc.none')));
 }
 
+function occurrenceSort(a, b) {
+  const rank = (s) => (!s ? 2 : (s.state === 'live' ? 0 : 1));
+  return (rank(a) - rank(b)) || ((a && a.at) || Infinity) - ((b && b.at) || Infinity);
+}
+
+function customWbSchedule(item) {
+  const day = item.day === '*' || item.day === '' || item.day == null ? '*' : Number(item.day);
+  return [{ days: [Number.isInteger(day) && day >= 0 && day <= 6 ? day : '*'], times: [item.time].filter(Boolean) }];
+}
+
+let editingWbId = null;
+function fillWbDayOptions() {
+  const sel = $('#wb-day');
+  if (!sel) return;
+  sel.replaceChildren(
+    h('option', { value: '*' }, t('wb.everyDay')),
+    ...DAY_CODES.map((code, i) => h('option', { value: String(i) }, new Intl.DateTimeFormat(i18n.lang, { weekday: 'long' }).format(new Date(Date.UTC(2024, 0, 7 + i)))))
+  );
+}
+function openWbDialog(rec) {
+  editingWbId = rec ? rec.id : null;
+  $('#wb-dialog-title').textContent = rec ? t('wb.editTitle') : t('wb.addTitle');
+  $('#wb-save').textContent = t('wb.save');
+  $('#wb-location').value = rec ? rec.location || '' : '';
+  fillWbDayOptions();
+  $('#wb-day').value = rec && rec.day != null && rec.day !== '' ? String(rec.day) : '*';
+  $('#wb-time').value = rec && rec.time ? rec.time : '';
+  $('#wb-error').hidden = true;
+  $('#wb-dialog').showModal();
+}
+function closeWbDialog() { const d = $('#wb-dialog'); if (d && d.open) d.close(); editingWbId = null; }
+
+function saveWbForm(e) {
+  e.preventDefault();
+  const location = $('#wb-location').value.trim();
+  const day = $('#wb-day').value;
+  const timeVal = $('#wb-time').value.trim();
+  const pclk = parseClock(timeVal);
+  const err = $('#wb-error');
+  if (!location || !pclk) { err.textContent = t('sc.none'); err.hidden = false; return; }
+  const time = timeVal;
+  err.hidden = true;
+  const list = customWorldBosses();
+  const rec = { id: editingWbId || newId(), location, day: day === '*' ? '*' : Number(day), time };
+  if (editingWbId) {
+    const i = list.findIndex((x) => x.id === editingWbId);
+    if (i >= 0) list[i] = rec; else list.push(rec);
+  } else list.push(rec);
+  saveState();
+  closeWbDialog();
+  renderWorldBoss();
+  tick();
+}
+function deleteCustomWb(id) {
+  const list = customWorldBosses();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  if (!confirm(t('wb.deleteConfirm'))) return;
+  list.splice(i, 1);
+  saveState();
+  renderWorldBoss();
+  tick();
+}
+
 function renderWorldBoss() {
   const rows = $('#wb-rows');
-  rows.replaceChildren(...worldBosses.map((b) => {
+  const now = Date.now(), off = zoneOffset();
+  const mine = customWorldBosses().map((b) => ({ b, mine: true, status: scheduleStatus(customWbSchedule(b), off, now) }));
+  const ordered = [
+    ...worldBosses.map((b) => ({ b, mine: false, status: scheduleStatus(b.schedule, off, now) })),
+    ...mine,
+  ].sort((a, b) => occurrenceSort(a.status, b.status) || (a.mine === b.mine ? 0 : a.mine ? 1 : -1));
+  rows.replaceChildren(...ordered.map(({ b, mine: isMine }) => {
     const row = h('tr');
+    const schedule = isMine ? customWbSchedule(b) : b.schedule;
+    const loc = isMine ? b.location : [trText(b, 'area', b.area), trText(b, 'location', b.location)].filter(Boolean).join(' · ');
+    const actions = isMine
+      ? h('td', { class: 'row-actions-cell' },
+          h('button', { type: 'button', class: 'btn icon', title: t('c.editBtn'), 'aria-label': t('c.editBtn'), onclick: () => openWbDialog(b) }, icon('edit')),
+          h('button', { type: 'button', class: 'btn icon danger', title: t('c.delete'), 'aria-label': t('c.delete'), onclick: () => deleteCustomWb(b.id) }, icon('trash')))
+      : h('td', { class: 'muted' }, '—');
     row.append(
-      h('td', {}, h('div', { class: 'name' }, trText(b, 'name', b.name))),
-      h('td', { class: 'muted' }, trText(b, 'map', b.map)),
-      h('td', {}, h('div', {}, trText(b, 'area', b.area)), h('div', { class: 'meta' }, trText(b, 'location', b.location))),
-      scheduleCell(b.schedule, row));
+      h('td', {}, h('div', { class: 'name' }, isMine ? t('wb.mine') : trText(b, 'name', b.name))),
+      h('td', { class: 'muted' }, isMine ? '—' : trText(b, 'map', b.map)),
+      h('td', {}, h('div', {}, loc || '—')),
+      scheduleCell(schedule, row),
+      actions);
     return row;
   }));
-  $('#wb-empty').hidden = worldBosses.length > 0;
-  rows.closest('.scroll').hidden = !worldBosses.length;
+  const hasAny = worldBosses.length > 0 || customWorldBosses().length > 0;
+  $('#wb-empty').hidden = hasAny;
+  rows.closest('.scroll').hidden = !hasAny;
 }
 
 function renderEvents() {
   const rows = $('#ev-rows');
   const now = Date.now(), off = zoneOffset();
-  rows.replaceChildren(...events.map((e) => {
-    const occurrence = eventOccurrence(e, now, off);
+  const ordered = events
+    .map((e) => ({ e, occurrence: eventOccurrence(e, now, off) }))
+    .sort((a, b) => occurrenceSort(a.occurrence.status, b.occurrence.status));
+  rows.replaceChildren(...ordered.map(({ e, occurrence }) => {
     const place = occurrence.place || e;
     const row = h('tr');
     row.append(
@@ -975,12 +1086,156 @@ function renderGuides() {
 }
 
 /* ---------- Official community results ---------- */
+const CO_TABS = [
+  { key: 'rank', label: 'co.top10' },
+  { key: 'hidden', label: 'co.hidden' },
+  { key: 'castle', label: 'co.castle' },
+  { key: 'sabuk', label: 'co.sabuk' },
+];
+const CO_REGION_ORDER = ['INMENA', 'BINMENA', 'BASIA', 'BNA', 'BEU', 'BSA', 'ASIA', 'EU', 'SA', 'NA'];
 let forumData = null;
+let coTab = 'rank';
+let coOptionsBuilt = false;
+const coFilters = {
+  rankQ: '', rankServer: '',
+  hiddenQ: '', hiddenRegion: '',
+  castleQ: '', castleRegion: '',
+  sabukQ: '', sabukGateway: '',
+};
+
+function coSplitCard(raw) {
+  const text = String(raw || '').trim();
+  const m = text.match(/^([A-Z0-9]+)\s+(.+)$/);
+  return m ? { server: m[1], rest: m[2] } : { server: '', rest: text };
+}
+function coRegionOf(server) {
+  const s = String(server || '').toUpperCase();
+  return CO_REGION_ORDER.find((r) => s.startsWith(r)) || '';
+}
+function coGroupCards(group) {
+  return (group || []).flat().filter((x) => x && x !== '- -');
+}
+function coMatches(raw, query) {
+  return !query || String(raw || '').toLowerCase().includes(query);
+}
 function coCard(raw) {
-  const m = String(raw || '').match(/^([A-Z0-9]+)\s+(.+)$/);
-  return h('div', { class: 'co-card' },
-    h('span', { class: 'co-server' }, m ? m[1] : '—'),
-    h('span', { class: 'co-clan' }, m ? m[2] : (raw || '—')));
+  const card = coSplitCard(raw);
+  return h('div', { class: 'co-card', title: String(raw || '') },
+    h('span', { class: 'co-server' }, card.server || '—'),
+    h('span', { class: 'co-clan' }, card.rest || '—'));
+}
+function coGroupLabel(cards, index) {
+  const regions = [...new Set(cards.map((raw) => coRegionOf(coSplitCard(raw).server)).filter(Boolean))];
+  const region = regions.length === 1 ? regions[0] : (regions.length ? t('co.mixed') : '');
+  return `${t('co.group')} ${index + 1}${region ? ` · ${region}` : ''}`;
+}
+function coCounts(d) {
+  return {
+    rank: (d.rankings || []).length,
+    hidden: (d.hiddenValley || []).length,
+    castle: (d.castleSiege || []).reduce((n, group) => n + coGroupCards(group).length, 0),
+    sabuk: ((d.sabukClash && d.sabukClash.gateways) || []).reduce((n, group) => n + coGroupCards(group).length, 0),
+  };
+}
+function buildCoOptions() {
+  const d = forumData || {};
+  const rankServers = [...new Set((d.rankings || []).map((r) => r[2]).filter(Boolean))].sort();
+  if (!rankServers.includes(coFilters.rankServer)) coFilters.rankServer = '';
+  fillSelect($('#co-rank-server'), rankServers, coFilters.rankServer, t('co.allServers'),
+    (v) => `${v} (${(d.rankings || []).filter((r) => r[2] === v).length})`);
+
+  const hiddenRegions = [...new Set((d.hiddenValley || []).map((r) => coRegionOf(r[0])).filter(Boolean))].sort();
+  if (!hiddenRegions.includes(coFilters.hiddenRegion)) coFilters.hiddenRegion = '';
+  fillSelect($('#co-hidden-region'), hiddenRegions, coFilters.hiddenRegion, t('co.allRegions'),
+    (v) => `${v} (${(d.hiddenValley || []).filter((r) => coRegionOf(r[0]) === v).length})`);
+
+  const castleRegions = [...new Set((d.castleSiege || []).flatMap(coGroupCards).map((raw) => coRegionOf(coSplitCard(raw).server)).filter(Boolean))].sort();
+  if (!castleRegions.includes(coFilters.castleRegion)) coFilters.castleRegion = '';
+  fillSelect($('#co-castle-region'), castleRegions, coFilters.castleRegion, t('co.allRegions'));
+
+  const gateways = ((d.sabukClash && d.sabukClash.gateways) || []).map((_, i) => String(i + 1));
+  if (!gateways.includes(coFilters.sabukGateway)) coFilters.sabukGateway = '';
+  fillSelect($('#co-sabuk-gateway'), gateways, coFilters.sabukGateway, t('co.allGateways'),
+    (v) => `${t('co.gateway')} ${v}`);
+  coOptionsBuilt = true;
+}
+function syncCoControls() {
+  [['#co-rank-q', 'rankQ'], ['#co-rank-server', 'rankServer'],
+    ['#co-hidden-q', 'hiddenQ'], ['#co-hidden-region', 'hiddenRegion'],
+    ['#co-castle-q', 'castleQ'], ['#co-castle-region', 'castleRegion'],
+    ['#co-sabuk-q', 'sabukQ'], ['#co-sabuk-gateway', 'sabukGateway']]
+    .forEach(([sel, key]) => {
+      const el = $(sel);
+      if (el && el.value !== coFilters[key]) el.value = coFilters[key];
+    });
+}
+function renderCoTabs(counts) {
+  $('#co-tabs').replaceChildren(...CO_TABS.map((tab) => h('button', {
+    type: 'button',
+    class: 'co-tab',
+    id: `co-tab-${tab.key}`,
+    role: 'tab',
+    'data-tab': tab.key,
+    'aria-selected': coTab === tab.key ? 'true' : 'false',
+    'aria-controls': `co-panel-${tab.key}`,
+    tabindex: coTab === tab.key ? '0' : '-1',
+    onclick: () => activateCoTab(tab.key, true),
+  },
+  h('span', {}, t(tab.label)),
+  h('span', { class: 'co-count' }, String(counts[tab.key] || 0)))));
+}
+function activateCoTab(key, focus = false) {
+  if (!CO_TABS.some((tab) => tab.key === key)) return;
+  coTab = key;
+  renderCommunity();
+  if (focus) {
+    const next = $(`#co-tab-${key}`);
+    if (next) next.focus();
+  }
+}
+function renderCoRank(d) {
+  const q = coFilters.rankQ.trim().toLowerCase();
+  const server = coFilters.rankServer;
+  const rows = (d.rankings || []).slice(0, 10).filter((r) =>
+    (!server || r[2] === server) && coMatches(`${r[1]} ${r[2]} ${r[3]} ${r[4]}`, q));
+  $('#co-rank-rows').replaceChildren(...rows.map((r) => h('tr', {},
+    h('td', { class: 'num' }, r[0]), h('td', { class: 'name' }, r[1]), h('td', {}, r[2]),
+    h('td', {}, r[3]), h('td', { class: 'co-power' }, r[4]))));
+  $('#co-rank-empty').hidden = rows.length > 0;
+}
+function renderCoHidden(d) {
+  const q = coFilters.hiddenQ.trim().toLowerCase();
+  const region = coFilters.hiddenRegion;
+  const rows = (d.hiddenValley || []).filter((r) =>
+    (!region || coRegionOf(r[0]) === region) && coMatches(r.join(' '), q));
+  $('#co-hidden-rows').replaceChildren(...rows.map((r) => h('tr', {},
+    h('td', { class: 'name' }, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {}, r[3]))));
+  $('#co-hidden-empty').hidden = rows.length > 0;
+}
+function renderCoCastle(d) {
+  const q = coFilters.castleQ.trim().toLowerCase();
+  const region = coFilters.castleRegion;
+  const groups = (d.castleSiege || []).map((group, index) => ({
+    index,
+    cards: coGroupCards(group).filter((raw) =>
+      coMatches(raw, q) && (!region || coRegionOf(coSplitCard(raw).server) === region)),
+  })).filter((group) => group.cards.length);
+  $('#co-castle-groups').replaceChildren(...groups.map((group) => h('div', { class: 'co-group' },
+    h('h4', {}, coGroupLabel(group.cards, group.index)),
+    ...group.cards.map(coCard))));
+  $('#co-castle-empty').hidden = groups.length > 0;
+}
+function renderCoSabuk(d) {
+  const q = coFilters.sabukQ.trim().toLowerCase();
+  const gateway = coFilters.sabukGateway;
+  const groups = ((d.sabukClash && d.sabukClash.gateways) || []).map((group, index) => ({
+    index,
+    cards: coGroupCards(group).filter((raw) => coMatches(raw, q)),
+  })).filter((group) => (!gateway || String(group.index + 1) === gateway) && group.cards.length);
+  $('#co-sabuk-groups').replaceChildren(...groups.map((group) => h('div', { class: 'co-group' },
+    h('h4', {}, `${t('co.gateway')} ${group.index + 1}`),
+    ...group.cards.map(coCard))));
+  $('#co-sabuk-empty').hidden = groups.length > 0;
 }
 function renderCommunity() {
   const d = forumData || {};
@@ -989,33 +1244,66 @@ function renderCommunity() {
   const round = $('#co-round');
   if (round) round.textContent = (d.sabukClash && d.sabukClash.round) || '';
 
-  const rankRows = (d.rankings || []).slice(0, 10);
-  $('#co-rank-rows').replaceChildren(...rankRows.map((r) => h('tr', {},
-    h('td', { class: 'num' }, r[0]), h('td', { class: 'name' }, r[1]), h('td', {}, r[2]),
-    h('td', {}, r[3]), h('td', { class: 'co-power' }, r[4]))));
-
-  $('#co-hidden-rows').replaceChildren(...(d.hiddenValley || []).map((r) => h('tr', {},
-    h('td', { class: 'name' }, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {}, r[3]))));
-
-  $('#co-castle-groups').replaceChildren(...(d.castleSiege || []).map((group) =>
-    h('div', { class: 'co-group' }, ...(group || []).flat().filter((x) => x !== '- -').map(coCard))));
-
-  $('#co-sabuk-groups').replaceChildren(...((d.sabukClash && d.sabukClash.gateways) || []).map((group, i) =>
-    h('div', { class: 'co-group' },
-      h('h4', {}, `${t('co.gateway')} ${i + 1}`),
-      ...(group || []).flat().map(coCard))));
-
-  const any = rankRows.length || (d.hiddenValley || []).length || (d.castleSiege || []).length || (d.sabukClash && d.sabukClash.gateways || []).length;
+  if (!coOptionsBuilt) buildCoOptions();
+  const counts = coCounts(d);
+  const any = counts.rank || counts.hidden || counts.castle || counts.sabuk;
   $('#co-empty').hidden = !!any;
   $('#co-content').hidden = !any;
+  if (!any) {
+    $('#co-tabs').replaceChildren();
+    return;
+  }
+  if (!CO_TABS.some((tab) => tab.key === coTab)) coTab = 'rank';
+  renderCoTabs(counts);
+  syncCoControls();
+  renderCoRank(d);
+  renderCoHidden(d);
+  renderCoCastle(d);
+  renderCoSabuk(d);
+  $$('#co-content .co-panel').forEach((panel) => { panel.hidden = panel.dataset.panel !== coTab; });
 }
+/* ---------- Announcements (published by the admin) ---------- */
+const ANNOUNCEMENT_KEY = 'mir4local.announcements.seen.v1';
+const activeAnnouncements = () => announcements.filter((a) => a && a.active !== false && a.title);
+function announcementSignature() {
+  return activeAnnouncements().map((a) => `${a.id}|${a.title}|${a.body}`).join('\n');
+}
+function paintAnnouncementDialog() {
+  const dlg = $('#announcement-dialog');
+  const list = activeAnnouncements();
+  if (!dlg || !list.length) return;
+  $('#announcement-title').textContent = t('an.title');
+  $('#announcement-done').textContent = t('an.dismiss');
+  $('#announcement-list').replaceChildren(...list.map((a) => h('section', { class: 'announcement-item' },
+    h('h3', {}, trText(a, 'title', a.title)),
+    a.body ? h('p', {}, trText(a, 'body', a.body)) : null)));
+}
+function showAnnouncements(force = false) {
+  const dlg = $('#announcement-dialog');
+  if (!dlg || !activeAnnouncements().length) return;
+  if (!force && readJson(ANNOUNCEMENT_KEY, '') === announcementSignature()) return;
+  paintAnnouncementDialog();
+  if (!dlg.open) dlg.showModal();
+}
+function closeAnnouncements() {
+  const dlg = $('#announcement-dialog');
+  if (dlg && dlg.open) dlg.close();
+}
+if ($('#announcement-close')) $('#announcement-close').addEventListener('click', closeAnnouncements);
+if ($('#announcement-done')) $('#announcement-done').addEventListener('click', closeAnnouncements);
+if ($('#announcement-dialog')) $('#announcement-dialog').addEventListener('close', () => writeJson(ANNOUNCEMENT_KEY, announcementSignature()));
+
 async function loadForumData(force = false) {
   if (!window.desktop || !window.desktop.loadForum) return;
   const btn = $('#co-refresh');
   if (btn) { btn.disabled = true; btn.classList.add('busy'); }
   try {
     const res = await window.desktop.loadForum({ force });
-    if (res && res.ok) { forumData = res.data || {}; renderCommunity(); }
+    if (res && res.ok) {
+      forumData = res.data || {};
+      coOptionsBuilt = false;
+      renderCommunity();
+    }
   } catch {}
   finally {
     if (btn) { btn.disabled = false; btn.classList.remove('busy'); }
@@ -1092,7 +1380,9 @@ function setActive(id) {
   renderProfileMenu();
   renderCharacters();
   render();
+  renderContent();
   renderHome();
+  tick();
 }
 
 function renderCharacters() {
@@ -1167,7 +1457,9 @@ $('#char-form').addEventListener('submit', (e) => {
     const c = { id: newId(), ...rec, favorites: {}, completed: {} };
     if (!state.characters.length) { // first character inherits what was tracked before characters existed
       c.favorites = state.favorites; c.completed = state.completed;
+      c.customWorldBosses = state.customWorldBosses || [];
       state.favorites = {}; state.completed = {};
+      delete state.customWorldBosses;
     }
     state.characters.push(c);
     state.activeId = c.id;
@@ -1184,6 +1476,15 @@ $('#badge-dialog').addEventListener('click', (e) => { if (e.target === e.current
 $('#guide-close').addEventListener('click', () => $('#guide-dialog').close());
 $('#guide-done').addEventListener('click', () => $('#guide-dialog').close());
 $('#guide-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+const wbAdd = $('#wb-add');
+if (wbAdd) wbAdd.addEventListener('click', () => openWbDialog(null));
+const wbCancel = $('#wb-cancel');
+if (wbCancel) wbCancel.addEventListener('click', closeWbDialog);
+const wbForm = $('#wb-form');
+if (wbForm) wbForm.addEventListener('submit', saveWbForm);
+const wbDialog = $('#wb-dialog');
+if (wbDialog) wbDialog.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeWbDialog(); });
 
 const profileBtn = $('#profile-btn');
 const profileDd = $('#profile-dropdown');
@@ -1246,6 +1547,7 @@ function applyValidatedData(d) {
   events = d.events;
   crafting = d.crafting;
   mystery = d.mystery;
+  announcements = d.announcements || [];
   renderFilters();
 }
 
@@ -1283,7 +1585,7 @@ async function loadData(opts = {}) {
         loadError = '';
         dataWarning = checked.warnings ? t('d.invalid') : '';
         lastLoad = { source: res.source, updatedAt: checked.data.updatedAt || '' };
-        if (!res.unchanged && lastSig !== JSON.stringify(checked.data)) applyValidatedData(checked.data);
+        if (lastSig !== JSON.stringify(checked.data)) applyValidatedData(checked.data);
       }
     }
   } catch (err) {
@@ -1297,6 +1599,7 @@ async function loadData(opts = {}) {
   renderContent();
   renderHome();
   updateDataStatus();
+  showAnnouncements();
 }
 
 /* ---------- Theme, navigation, sidebar ---------- */
@@ -1396,6 +1699,21 @@ function fireReminder(kind, items) {
 }
 
 let lastReminderTick = Date.now();
+function fireWbReminder(kind, items) {
+  const first = items[0];
+  const title = kind === 'before' ? t('n.wbSoon') : t('n.wbNow');
+  const body = t('n.wbBody', { where: first.location || '—', when: fmtClock(first.at) });
+  if (prefs.notify) {
+    const status = window.desktop.notifyStatus ? window.desktop.notifyStatus() : 'granted';
+    if (status === 'granted') {
+      Promise.resolve(window.desktop.notify({ title, body, kind: 'wb-' + kind }))
+        .then((res) => { if (!res || !res.ok) appToast(title, body); })
+        .catch(() => appToast(title, body));
+    } else appToast(title, body);
+  }
+  if (prefs.sound) playChime();
+}
+
 function checkReminders() {
   const now = Date.now();
   const from = Math.max(lastReminderTick, now - 90000); // never replay old events after sleep or a long pause
@@ -1433,6 +1751,23 @@ function checkReminders() {
     });
     if (fresh.length) fireReminder(kind, fresh);
   }
+
+  // Personal world boss schedules (manual).
+  for (const wb of customWorldBosses()) {
+    const schedule = customWbSchedule(wb);
+    for (const at of scheduleOccurrences(schedule, off, now)) {
+      for (const [kind, delta] of kinds) {
+        const fireAt = at + delta * 60000;
+        if (fireAt <= from || fireAt > now) continue;
+        const key = `${profileKey}|wb|${wb.id}|${at}|${kind}`;
+        if (fired[key]) continue;
+        fired[key] = now;
+        changed = true;
+        fireWbReminder(kind, [{ location: wb.location, at }]);
+      }
+    }
+  }
+
   if (changed) {
     // Keep at most a week of history so the key does not grow forever.
     const cutoff = now - 7 * DAY;
@@ -1625,8 +1960,17 @@ function applyLanguage() {
   renderContent();
   renderHome();
   renderGuides();
+  coOptionsBuilt = false;
   renderCommunity();
   if (currentGuide && $('#guide-dialog').open) paintGuideDialog(currentGuide);
+  if ($('#announcement-dialog') && $('#announcement-dialog').open) paintAnnouncementDialog();
+  if ($('#wb-dialog') && $('#wb-dialog').open) {
+    const rec = editingWbId ? customWorldBosses().find((x) => x.id === editingWbId) : null;
+    $('#wb-dialog-title').textContent = rec ? t('wb.editTitle') : t('wb.addTitle');
+    $('#wb-save').textContent = t('wb.save');
+    fillWbDayOptions();
+    if (rec) $('#wb-day').value = rec.day != null && rec.day !== '' ? String(rec.day) : '*';
+  }
   pushLabels();
   updateDataStatus();
   if (lastUpdate) showUpdate(lastUpdate);
@@ -1654,6 +1998,28 @@ if ($('#app-toast')) $('#app-toast').addEventListener('click', () => { $('#app-t
 $$('[data-goto]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.goto)));
 if ($('#guide-search')) $('#guide-search').addEventListener('input', renderGuides);
 $('#co-refresh').addEventListener('click', () => loadForumData(true));
+[['#co-rank-q', 'rankQ', 'input'], ['#co-rank-server', 'rankServer', 'change'],
+  ['#co-hidden-q', 'hiddenQ', 'input'], ['#co-hidden-region', 'hiddenRegion', 'change'],
+  ['#co-castle-q', 'castleQ', 'input'], ['#co-castle-region', 'castleRegion', 'change'],
+  ['#co-sabuk-q', 'sabukQ', 'input'], ['#co-sabuk-gateway', 'sabukGateway', 'change']]
+  .forEach(([sel, key, event]) => {
+    const el = $(sel);
+    if (el) el.addEventListener(event, () => { coFilters[key] = el.value; renderCommunity(); });
+  });
+$('#co-tabs').addEventListener('keydown', (e) => {
+  const tabs = $$('#co-tabs .co-tab');
+  const current = tabs.indexOf(document.activeElement);
+  if (current < 0) return;
+  let next = current;
+  if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = tabs.length - 1;
+  else return;
+  e.preventDefault();
+  const key = tabs[next].dataset.tab;
+  if (key) activateCoTab(key, true);
+});
 
 document.addEventListener('keydown', (e) => {
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);

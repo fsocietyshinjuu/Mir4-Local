@@ -1,37 +1,43 @@
-# Mir4Local v1.1.0
+# Mir4Local v1.2.0
 
-A bigger update: four new sections to track, translated names everywhere, and a much more reliable data and reminder system.
-
-> [!NOTE]
-> v1.0.0 was the first release. This is the first feature update after it.
+Guides, community results, announcements and personal boss schedules — plus sharper schedules and a cleaner Home.
 
 ## ✨ Highlights
 
-- **Four new tabs**
-  - 🐉 **World Boss** — weekly schedules with boss, map, area, location and countdowns.
-  - 🎪 **Events** — schedules with multiple maps, areas and locations.
-  - 🛠️ **Crafting** — summon badges with images, crafting NPCs and summon locations.
-  - 📜 **Mystery** — scroll lists and tutorial links.
-- **Home, improved** — upcoming world bosses and events at a glance, plus a celebration when your weekly missions are all done.
-- **Your language, everywhere** — published boss, mission, map, area and location names are translated in all 12 languages, alongside the full UI.
-- **Safer publishing** — the private admin app now previews changes, validates data, keeps backups and can roll back with one click. Badge images are uploaded and optimized automatically.
-- **More reliable data** — validated on load, retried with ETag checks, cached and backed by a bundled offline snapshot. A clear status shows what happened and a Retry button is there when you need it.
-- **Reminders you can trust** — no duplicates after a restart, recalculated when you come back to the tab, and an in-app toast if browser notifications are blocked.
-- **Fixes** — `24:00` countdowns now land on the correct day, and the website deploys cleanly again.
+- **🧭 Curated Guides** — original in-app articles about server time, boss schedules, event windows, crafting and reminders. Written for MIR4 players and available in all 12 languages, with search and category filters.
+- **🏆 Community Results** — official Top 10 power rankings, Hidden Valley Capture, Bicheon Castle Siege and Sabuk Clash results in one place, with tabs, live search and server, region and gateway filters.
+- **📣 Announcements** — the admin app can write a title and message, translate it into the other 11 languages, preview it, toggle visibility and publish it with the rest of the data. The public app shows active announcements in a translated modal once per announcement.
+- **🗓️ Your own World Boss schedule** — add a personal location, day and time for each character, with edit and delete actions. Personal schedules appear next to published bosses and use the same reminder settings.
+- **🎪 Limited-time event windows** — schedules can include an end time such as `Wed 21:30–22:30`. While the window is open the countdown shows **Live now** with the end time, and windows crossing midnight roll over correctly.
+- **🏠 A cleaner Home** — the character card is replaced by a top-right profile menu. Home starts showing bosses and events 10 minutes before they occur and keeps them visible while live.
+- **🐉 One current or next occurrence** — World Boss and Events show a single live or upcoming entry with a Missions-style countdown, sorted live first, then soonest, with unscheduled entries last.
 
-## ⬆️ Upgrading from v1.0.0
+## 🛠️ Admin and polish
 
-Install the new version normally over the old one. Your characters, favorites, progress and settings are kept. New content is downloaded from GitHub, so there is nothing else to configure.
+- The admin app edits and validates limited-time windows, shows them in tables and on the dashboard, and previews badge images in-app.
+- The dashboard now covers announcements, guides and community results, links straight to announcement editing, and includes announcements in publish previews, backups and rollback counts.
+- Badge images are uploaded at their original PNG, JPEG or WebP resolution, and badge previews open in a modal sized to the image.
+- Community results scroll inside their panel instead of trapping the page, and only the Sabuk Clash list card keeps a panel title.
+- Smoother hover, row, dialog and popup transitions across the public app and Admin.
 
-If you were on an early test build, uninstall it first, then install this release.
+## 🐞 Fixes
+
+- A cached first-load refresh could skip applying published data and announcements; it now applies them when the content differs.
+- World Boss and Events now order live entries first, then the soonest upcoming occurrence, with unscheduled entries last.
+
+## ⬆️ Upgrading from v1.1.0
+
+Install the new version normally over the old one. Your characters, favorites, progress, settings and any personal boss schedules are kept. New content is downloaded from GitHub, so there is nothing else to configure.
 
 ## 📌 Good to know
 
-- **New sections start empty until content is published.** The public app shows them with an empty state; the admin app is where bosses, events, recipes and mysteries are added.
-- **After a publish, data can take about 5 minutes to appear** because of GitHub's CDN cache. The app checks for updates every 15 minutes; click **Refresh** in Settings to check sooner.
+- **Personal boss schedules stay on your device.** They are stored per character and are never published or sent anywhere.
+- **Announcements are published content.** They appear in a modal the next time the app opens; dismissing one remembers it for that announcement.
+- **Community results come from a published snapshot**, so they update with the rest of the site data.
+- **Guides work offline** because the articles ship with the app in all 12 languages.
+- **After a publish, data can take about 5 minutes to appear** because of GitHub's CDN cache. The app checks every 15 minutes; click **Refresh** in Settings to check sooner.
 - Toasts do not appear over games in exclusive fullscreen. Use windowed or borderless fullscreen.
 - The app must be running for reminders to work. It can stay minimized or live in the tray.
-- Random and respawn bosses show a label only. They have no countdown or reminders.
 - On Windows, SmartScreen may warn the first time because the app is not code-signed: choose **More info → Run anyway**.
 
 ## ⬇️ Downloads

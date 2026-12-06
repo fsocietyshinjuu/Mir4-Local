@@ -45,6 +45,7 @@ function normalize(d) {
     events: Array.isArray(d?.events) ? d.events : [],
     crafting: Array.isArray(d?.crafting) ? d.crafting : [],
     mystery: Array.isArray(d?.mystery) ? d.mystery : [],
+    announcements: Array.isArray(d?.announcements) ? d.announcements : [],
   };
 }
 
@@ -405,7 +406,7 @@ els.clear.addEventListener('click', clearFilters);
 els.search.addEventListener('input', () => { filters.q = els.search.value; els.clear.hidden = !anyFilter(); renderTable(); });
 
 /* ---------- Publish view ---------- */
-const SECTION_LABELS = { missions: 'Missions', worldBosses: 'World bosses', events: 'Events', crafting: 'Crafting', mystery: 'Mystery' };
+const SECTION_LABELS = { missions: 'Missions', worldBosses: 'World bosses', events: 'Events', crafting: 'Crafting', mystery: 'Mystery', announcements: 'Announcements' };
 let publishPreview = null;
 let publishPreviewSig = '';
 let backupChoice = 0;
@@ -451,7 +452,8 @@ async function renderBackups() {
       onchange: () => { backupChoice = Number(b.index); },
     }),
     h('span', {}, `Published ${new Date(b.updatedAt || b.savedAt).toLocaleString()} · ` +
-      `${b.counts.missions} missions, ${b.counts.worldBosses} bosses, ${b.counts.events} events`))));
+      `${b.counts.missions} missions, ${b.counts.worldBosses} bosses, ${b.counts.events} events, ` +
+      `${b.counts.crafting} recipes, ${b.counts.mystery} mysteries, ${b.counts.announcements} announcements`))));
   btn.disabled = false;
 }
 
@@ -460,7 +462,9 @@ function renderPublish() {
   $('#pub-state').textContent = dirty ? 'You have unpublished changes' : 'Everything is published';
   $('#pub-state').dataset.dirty = String(dirty);
   $('#pub-meta').textContent =
-    `${data.missions.length} missions (${spawn} spawn, ${data.missions.length - spawn} summon). ` +
+    `${data.missions.length} missions (${spawn} spawn, ${data.missions.length - spawn} summon) · ` +
+    `${data.worldBosses.length} world bosses · ${data.events.length} events · ${data.crafting.length} recipes · ` +
+    `${data.mystery.length} mysteries · ${data.announcements.length} announcements. ` +
     (data.updatedAt ? `Last published ${new Date(data.updatedAt).toLocaleString()}.` : 'Not published yet.');
   $('#pub-target').textContent =
     `Saves data/missions.json to ${settings.owner || '?'}/${settings.repo || '?'} (${settings.branch || 'main'}). ` +
@@ -663,6 +667,18 @@ function textEditor(rec, field) {
   input.addEventListener('input', () => setPath(rec, field.path, input.value));
   return h('label', { class: 'fld' }, h('span', {}, field.label), input);
 }
+function textAreaEditor(rec, field) {
+  const input = h('textarea', { class: 'field textarea', rows: field.rows || 5, placeholder: field.placeholder || '', maxlength: field.maxlength || 4000 });
+  input.value = getPath(rec, field.path) || '';
+  input.addEventListener('input', () => setPath(rec, field.path, input.value));
+  return h('label', { class: 'fld' }, h('span', {}, field.label), input);
+}
+function checkboxEditor(rec, field) {
+  const input = h('input', { type: 'checkbox', checked: getPath(rec, field.path) !== false });
+  input.checked = getPath(rec, field.path) !== false;
+  input.addEventListener('change', () => setPath(rec, field.path, input.checked));
+  return h('label', { class: 'fld checkbox-field' }, input, h('span', {}, field.label));
+}
 /* Badge images are uploaded unchanged so zoomed previews keep their original detail. */
 async function readBadgeFile(file) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Use a PNG, JPEG or WebP image.');
@@ -825,6 +841,8 @@ function renderSectionForm() {
     if (f.type === 'image') return badgeImageEditor(rec);
     if (f.type === 'areas') return areasEditor(rec);
     if (f.type === 'scrolls') return scrollsEditor(rec);
+    if (f.type === 'textarea') return textAreaEditor(rec, f);
+    if (f.type === 'checkbox') return checkboxEditor(rec, f);
     return textEditor(rec, f);
   }), translationEditor(cfg, rec));
 }
@@ -858,6 +876,11 @@ $('#section-form').addEventListener('submit', (e) => {
     if (!rec.areas.length && !String(rec.name || '').trim()) { secFormError('Add at least one event area.'); return; }
   }
   if (cfg.key === 'mystery') rec.scrolls = (rec.scrolls || []).map(String).map((s) => s.trim()).filter(Boolean);
+  if (cfg.key === 'announcements') {
+    rec.title = String(rec.title || '').trim();
+    rec.body = String(rec.body || '').trim();
+    rec.active = rec.active !== false;
+  }
   cfg.fields.filter((f) => f.type === 'schedule').forEach((f) => setPath(rec, f.path, normalizeSchedule(getPath(rec, f.path))));
 
   const list = data[cfg.key];
@@ -969,6 +992,26 @@ const SECTIONS = {
     translatable: (r) => [
       { ownerPath: '', field: 'name', label: 'Mystery', text: r.name },
       ...(r.scrolls || []).map((s, i) => ({ ownerPath: '', field: 'scrolls', index: i, label: `Scroll ${i + 1}`, text: s })),
+    ],
+  },
+  announcements: {
+    key: 'announcements', body: '#an-body', title: 'Announcements', singular: 'announcement', plural: 'announcements', namePath: 'title',
+    blank: () => ({ title: '', body: '', active: true }),
+    search: ['title', 'body', 'active'],
+    columns: [['#', (_r, i) => String(i + 1)], ['Announcement', (r) => adminCell(r, 'title')],
+      ['Message', (r) => h('div', { class: 'sched' }, String(r.body || '').slice(0, 120) || '—')],
+      ['Status', (r) => h('button', {
+        type: 'button', class: `badge ${r.active !== false ? 'on' : 'off'}`, title: 'Toggle public visibility',
+        onclick: (e) => { e.stopPropagation(); r.active = r.active === false; touch(); toast(r.active ? 'Announcement is active.' : 'Announcement is hidden.'); },
+      }, r.active !== false ? 'Active' : 'Hidden')]],
+    fields: [
+      { path: 'title', label: 'Title', required: true },
+      { path: 'body', label: 'Message', type: 'textarea', rows: 5, maxlength: 4000, required: true, placeholder: 'Write the announcement shown in the public app.' },
+      { path: 'active', label: 'Show this announcement in the public app', type: 'checkbox' },
+    ],
+    translatable: (r) => [
+      { ownerPath: '', field: 'title', label: 'Title', text: r.title },
+      { ownerPath: '', field: 'body', label: 'Message', text: r.body },
     ],
   },
 };
@@ -1128,13 +1171,57 @@ function activeWindowAdmin(schedule, offsetMin, now = Date.now()) {
   }
   return best;
 }
+let forumStats = null;
+let forumStatsAt = 0;
+let forumStatsBusy = false;
+const GUIDE_COUNT = 6;
+
+async function loadForumStats(force = false) {
+  if (!window.admin.forumStats) return;
+  if (!force && forumStats && Date.now() - forumStatsAt < 60000) { paintDashboardPublic(); return; }
+  if (forumStatsBusy) return;
+  forumStatsBusy = true;
+  try { forumStats = await window.admin.forumStats(); }
+  catch (err) { forumStats = { ok: false, error: err && err.message ? err.message : 'Could not load community results.' }; }
+  forumStatsBusy = false;
+  forumStatsAt = Date.now();
+  paintDashboardPublic();
+}
+
+function paintDashboardPublic() {
+  const box = $('#dash-public');
+  if (!box) return;
+  const active = data.announcements.filter((a) => a.active !== false).length;
+  const total = data.announcements.length;
+  let community = 'Loading community results…';
+  if (forumStats) {
+    if (forumStats.ok) {
+      const c = forumStats.counts || {};
+      const when = forumStats.updatedAt ? ` · Updated ${new Date(forumStats.updatedAt).toLocaleDateString()}` : '';
+      community = `${c.rankings || 0} rankings · ${c.hiddenValley || 0} Hidden Valley · ${c.castleSiege || 0} Castle Siege · ${c.sabukClash || 0} Sabuk${when}`;
+    } else community = forumStats.error || 'Community results are not available yet.';
+  }
+  box.replaceChildren(
+    h('div', { class: 'dash-public-row' },
+      h('div', {}, h('div', { class: 'name' }, 'Announcements'), h('div', { class: 'meta' }, `${active} active · ${total} total`)),
+      h('button', { type: 'button', class: 'btn small', onclick: () => showView('announcements') }, 'Manage')),
+    h('div', { class: 'dash-public-row' },
+      h('div', {}, h('div', { class: 'name' }, 'Guides'), h('div', { class: 'meta' }, `${GUIDE_COUNT} built-in articles · read-only`)),
+      h('span', { class: 'pill' }, 'Public app')),
+    h('div', { class: 'dash-public-row' },
+      h('div', {}, h('div', { class: 'name' }, 'Community results'), h('div', { class: 'meta' }, community)),
+      h('button', { type: 'button', class: 'btn small', onclick: () => loadForumStats(true) }, 'Refresh')));
+}
+
 function renderDashboard() {
+  const activeAnnouncements = data.announcements.filter((a) => a.active !== false).length;
   const cards = [
     ['Missions', 'missions', 'missions'], ['World Bosses', 'worldBosses', 'worldboss'],
     ['Events', 'events', 'events'], ['Crafting recipes', 'crafting', 'crafting'], ['Mysteries', 'mystery', 'mystery'],
+    ['Announcements', 'announcements', 'announcements', `${activeAnnouncements} active`],
   ];
-  $('#dash-cards').replaceChildren(...cards.map(([label, key, view]) => h('button', { type: 'button', class: 'dash-card', onclick: () => showView(view) },
-    h('span', { class: 'num' }, String(data[key].length)), h('span', { class: 'lab' }, label))),
+  $('#dash-cards').replaceChildren(...cards.map(([label, key, view, note]) => h('button', { type: 'button', class: 'dash-card', onclick: () => showView(view) },
+    h('span', { class: 'num' }, String(data[key].length)), h('span', { class: 'lab' }, note ? `${label} · ${note}` : label))),
     h('button', { type: 'button', class: `dash-card ${dirty ? 'dirty' : ''}`, onclick: () => showView('publish') },
       h('span', { class: 'num' }, dirty ? '!' : '✓'), h('span', { class: 'lab' }, dirty ? 'Unpublished changes' : 'All changes published')));
   $('#dash-status').textContent = data.updatedAt
@@ -1167,6 +1254,9 @@ function renderDashboard() {
     h('span', { class: 'sched', title: i.live ? `Ends ${new Date(i.end).toLocaleTimeString()}` : '' },
       i.live ? `Live now · Ends ${new Date(i.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : fmtAdminCountdown(i.at - now))))
     : [h('div', { class: 'empty', hidden: false }, h('p', {}, 'No scheduled world bosses or events yet.'))]));
+
+  paintDashboardPublic();
+  loadForumStats();
 }
 
 /* ---------- Keyboard ---------- */

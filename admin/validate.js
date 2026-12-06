@@ -2,7 +2,7 @@
 
 const TIME = /^([01]?\d|2[0-4]):([0-5]\d)$/;
 const DAY_CODES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const LIST_KEYS = ['missions', 'worldBosses', 'events', 'crafting', 'mystery'];
+const LIST_KEYS = ['missions', 'worldBosses', 'events', 'crafting', 'mystery', 'announcements'];
 
 function isTime(v) {
   const m = TIME.exec(String(v || '').trim());
@@ -109,6 +109,14 @@ function validatePublishData(data) {
     if (!String(m.name || '').trim()) issues.push(`${where}: name is required`);
     if (m.tutorial && !isWebUrl(m.tutorial)) issues.push(`${where}: tutorial link must be http(s)`);
     if (m.scrolls != null && !Array.isArray(m.scrolls)) issues.push(`${where}: scrolls must be a list`);
+  });
+
+  data.announcements.forEach((a, i) => {
+    const where = `announcement #${i + 1}`;
+    if (!a || typeof a !== 'object' || Array.isArray(a)) { issues.push(`${where}: not an object`); return; }
+    if (!String(a.title || '').trim()) issues.push(`${where}: title is required`);
+    if (!String(a.body || '').trim()) issues.push(`${where}: message is required`);
+    if (a.active != null && typeof a.active !== 'boolean') issues.push(`${where}: active must be true or false`);
   });
 
   return issues;

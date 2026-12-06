@@ -33,6 +33,9 @@
         <button type="button" class="nav-item" data-view="mystery" aria-current="false" title="Mystery">
           <i data-icon="help"></i><span class="label">Mystery</span>
         </button>
+        <button type="button" class="nav-item" data-view="announcements" aria-current="false" title="Announcements">
+          <i data-icon="bell"></i><span class="label">Announcements</span>
+        </button>
         <div class="nav-label">Data</div>
         <button type="button" class="nav-item" data-view="publish" aria-current="false" title="Publish">
           <i data-icon="upload"></i><span class="label">Publish</span><span class="dot" id="pub-dot" hidden></span>
@@ -58,9 +61,12 @@
         <div class="dash-grid" id="dash-cards"></div>
         <h3>Coming up</h3>
         <div class="panel" id="dash-upcoming"></div>
+        <h3>Public app content</h3>
+        <div class="panel" id="dash-public"></div>
         <div class="row-actions dash-actions">
           <button type="button" class="btn primary" data-goto="publish">Open Publish</button>
           <button type="button" class="btn" data-goto="missions">Edit missions</button>
+          <button type="button" class="btn" data-goto="announcements">Edit announcements</button>
         </div>
       </main>
 
@@ -78,6 +84,10 @@
 
       <main class="view admin-section" id="view-mystery" hidden>
         <div id="my-body"></div>
+      </main>
+
+      <main class="view admin-section" id="view-announcements" hidden>
+        <div id="an-body"></div>
       </main>
 
       <main class="view" id="view-missions">

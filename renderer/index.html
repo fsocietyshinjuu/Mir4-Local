@@ -194,17 +194,36 @@
       </main>
 
       <main class="view content-view" id="view-worldboss" hidden>
-        <div class="view-head"><div><h2 data-i18n="wb.title"></h2><div class="sub" data-i18n="wb.sub"></div></div></div>
+        <div class="view-head">
+          <div><h2 data-i18n="wb.title"></h2><div class="sub" data-i18n="wb.sub"></div></div>
+          <div class="head-tools"><button type="button" class="btn primary" id="wb-add" data-i18n="wb.add"></button></div>
+        </div>
         <div class="panel">
           <div class="scroll">
-            <table class="schedule-table">
-              <thead><tr><th data-i18n="th.boss"></th><th data-i18n="f.map"></th><th data-i18n="th.location"></th><th data-i18n="th.countdown"></th></tr></thead>
+            <table class="schedule-table wb-table">
+              <thead><tr><th data-i18n="th.boss"></th><th data-i18n="f.map"></th><th data-i18n="th.location"></th><th data-i18n="th.countdown"></th><th data-i18n="th.actions"></th></tr></thead>
               <tbody id="wb-rows"></tbody>
             </table>
           </div>
           <div class="empty" id="wb-empty" hidden><p data-i18n="wb.empty"></p></div>
         </div>
       </main>
+
+      <dialog id="wb-dialog" aria-labelledby="wb-dialog-title">
+        <form id="wb-form" autocomplete="off">
+          <h2 id="wb-dialog-title"></h2>
+          <label class="fld"><span data-i18n="th.location"></span><input id="wb-location" class="field" maxlength="100" required data-i18n-attr="placeholder:wb.locationPh" /></label>
+          <div class="two">
+            <label class="fld"><span data-i18n="wb.day"></span><select id="wb-day" class="field"></select></label>
+            <label class="fld"><span data-i18n="wb.time"></span><input id="wb-time" class="field" type="time" required /></label>
+          </div>
+          <p class="error" id="wb-error" role="alert" hidden></p>
+          <div class="dialog-foot">
+            <button type="submit" class="btn primary" id="wb-save"></button>
+            <button type="button" class="btn" id="wb-cancel" data-i18n="c.cancel"></button>
+          </div>
+        </form>
+      </dialog>
 
       <main class="view content-view" id="view-events" hidden>
         <div class="view-head"><div><h2 data-i18n="ev.title"></h2><div class="sub" data-i18n="ev.sub"></div></div></div>
@@ -262,27 +281,53 @@
           <div><h2 data-i18n="co.title"></h2><div class="sub"><span data-i18n="co.sub"></span> · <span id="co-updated"></span></div></div>
           <div class="head-tools"><button type="button" class="btn small" id="co-refresh"><i data-icon="refresh"></i><span data-i18n="s.refresh"></span></button></div>
         </div>
+        <div class="co-tabs" id="co-tabs" role="tablist"></div>
         <div class="empty" id="co-empty" hidden><p data-i18n="co.noData"></p></div>
         <div id="co-content">
-          <section class="panel co-panel">
-            <div class="panel-head"><h3 data-i18n="co.top10"></h3></div>
+          <section class="panel co-panel" id="co-panel-rank" data-panel="rank" role="tabpanel" aria-labelledby="co-tab-rank">
+            <div class="co-filters">
+              <label class="fsel"><span class="flabel" data-i18n="co.search"></span>
+                <div class="search"><i data-icon="search"></i><input id="co-rank-q" class="field" type="search" data-i18n-attr="placeholder:co.search;aria-label:co.search" /></div>
+              </label>
+              <label class="fsel"><span class="flabel" data-i18n="c.server"></span><select id="co-rank-server" class="field" data-i18n-attr="aria-label:c.server"></select></label>
+            </div>
             <div class="scroll"><table class="co-table"><thead><tr>
               <th data-i18n="co.rank"></th><th data-i18n="co.character"></th><th data-i18n="c.server"></th><th data-i18n="c.clan"></th><th data-i18n="co.power"></th>
             </tr></thead><tbody id="co-rank-rows"></tbody></table></div>
+            <div class="empty" id="co-rank-empty" hidden><p data-i18n="co.noMatch"></p></div>
           </section>
-          <section class="panel co-panel">
-            <div class="panel-head"><h3 data-i18n="co.hidden"></h3></div>
+          <section class="panel co-panel" id="co-panel-hidden" data-panel="hidden" role="tabpanel" aria-labelledby="co-tab-hidden">
+            <div class="co-filters">
+              <label class="fsel"><span class="flabel" data-i18n="co.search"></span>
+                <div class="search"><i data-icon="search"></i><input id="co-hidden-q" class="field" type="search" data-i18n-attr="placeholder:co.search;aria-label:co.search" /></div>
+              </label>
+              <label class="fsel"><span class="flabel" data-i18n="co.region"></span><select id="co-hidden-region" class="field" data-i18n-attr="aria-label:co.region"></select></label>
+            </div>
             <div class="scroll"><table class="co-table"><thead><tr>
               <th data-i18n="c.server"></th><th data-i18n="co.bicheon"></th><th data-i18n="co.snake"></th><th data-i18n="co.redmoon"></th>
             </tr></thead><tbody id="co-hidden-rows"></tbody></table></div>
+            <div class="empty" id="co-hidden-empty" hidden><p data-i18n="co.noMatch"></p></div>
           </section>
-          <section class="panel co-panel">
-            <div class="panel-head"><h3 data-i18n="co.castle"></h3></div>
+          <section class="panel co-panel" id="co-panel-castle" data-panel="castle" role="tabpanel" aria-labelledby="co-tab-castle">
+            <div class="co-filters">
+              <label class="fsel"><span class="flabel" data-i18n="co.search"></span>
+                <div class="search"><i data-icon="search"></i><input id="co-castle-q" class="field" type="search" data-i18n-attr="placeholder:co.search;aria-label:co.search" /></div>
+              </label>
+              <label class="fsel"><span class="flabel" data-i18n="co.region"></span><select id="co-castle-region" class="field" data-i18n-attr="aria-label:co.region"></select></label>
+            </div>
             <div class="co-groups" id="co-castle-groups"></div>
+            <div class="empty" id="co-castle-empty" hidden><p data-i18n="co.noMatch"></p></div>
           </section>
-          <section class="panel co-panel">
+          <section class="panel co-panel" id="co-panel-sabuk" data-panel="sabuk" role="tabpanel" aria-labelledby="co-tab-sabuk">
             <div class="panel-head"><h3 data-i18n="co.sabuk"></h3><span class="sub" id="co-round"></span></div>
+            <div class="co-filters">
+              <label class="fsel"><span class="flabel" data-i18n="co.search"></span>
+                <div class="search"><i data-icon="search"></i><input id="co-sabuk-q" class="field" type="search" data-i18n-attr="placeholder:co.search;aria-label:co.search" /></div>
+              </label>
+              <label class="fsel"><span class="flabel" data-i18n="co.gateway"></span><select id="co-sabuk-gateway" class="field" data-i18n-attr="aria-label:co.gateway"></select></label>
+            </div>
             <div class="co-groups" id="co-sabuk-groups"></div>
+            <div class="empty" id="co-sabuk-empty" hidden><p data-i18n="co.noMatch"></p></div>
           </section>
         </div>
       </main>
@@ -363,6 +408,15 @@
     <h2 id="guide-dialog-title"></h2>
     <div id="guide-dialog-body" class="guide-dialog-body"></div>
     <div class="dialog-foot"><button type="button" class="btn" id="guide-done" data-i18n="cr.close"></button></div>
+  </dialog>
+
+  <dialog id="announcement-dialog" class="announcement-dialog" aria-labelledby="announcement-title">
+    <div class="announcement-head">
+      <h2 id="announcement-title"></h2>
+      <button type="button" class="btn icon" id="announcement-close" data-i18n-attr="aria-label:cr.close;title:cr.close">×</button>
+    </div>
+    <div id="announcement-list" class="announcement-list"></div>
+    <div class="dialog-foot"><button type="button" class="btn primary" id="announcement-done" data-i18n="an.dismiss"></button></div>
   </dialog>
 
   <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>

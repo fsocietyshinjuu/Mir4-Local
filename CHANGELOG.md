@@ -2,7 +2,7 @@
 
 All notable changes to Mir4Local. The newest version is first.
 
-## Unreleased
+## 1.2.0 — 2026-12-06
 
 - Clicking a summon badge name (or its thumbnail) in **Crafting** now opens a modal with the full badge image.
 - Event schedules can now use a limited-time window such as `Wed 22:00–23:00`; the countdown shows **Live now** with the end time while the window is open, and windows crossing midnight roll over correctly.
@@ -15,6 +15,14 @@ All notable changes to Mir4Local. The newest version is first.
 - Added smoother hover, row, dialog and popup transitions across the public app and Admin.
 - Added a **Curated Guides** library with original in-app articles in all 12 languages — no external guide links.
 - Added a **Community** view showing official top-10 power rankings, Hidden Valley Capture, Bicheon Castle Siege and Sabuk Clash results from a published snapshot.
+- Community results are now split into tabs with live search plus server, region and gateway filters, result counts and keyboard-friendly tab navigation.
+- Community list contents now scroll inside the panel instead of trapping the page; only the Sabuk Clash list card shows a panel title.
+- World Boss and Events now list live entries first, then the soonest upcoming occurrence, with unscheduled entries last.
+- World Boss now lets you add a personal schedule (location, day and time — no boss name needed) saved per character, with edit/delete actions and reminders that follow the existing reminder settings.
+- Added **Announcements** to Admin: write a title and message, translate it into the other 11 languages, toggle public visibility and publish alongside the rest of the data.
+- The public app now shows active announcements in a modal once per announcement, with a translated title, dismiss button and multi-announcement list.
+- The Admin dashboard now shows announcements, guides and a community-results summary, counts every content section, links straight to announcement editing and includes announcements in publish previews, backups and rollback counts.
+- Fixed a first-load refresh case where a cached 304 response could skip applying the published data and announcements.
 
 ## 1.1.0
 
