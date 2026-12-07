@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T18:56:10.341Z",
+  "updatedAt": "2026-12-07T10:59:30.054Z",
   "utcOffset": 480,
   "timeLabel": "UTC+8",
   "missions": [
@@ -3692,6 +3692,78 @@
       "npc": "Soul Guided",
       "npcLocation": "[Layer 3 World 2] Seocheon Trading Post",
       "summonLocation": "[Layer 3 World 2] Seocheon Trading Post"
+    },
+    {
+      "id": "mxd5933lgpiv3p",
+      "boss": "Baegsan",
+      "badge": "Twinway Maze Scroll of Demon Sealing",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5933lgpiv3p.png",
+      "npc": "Soul Guide",
+      "npcLocation": "[Layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Twinway Maze"
+    },
+    {
+      "id": "mxd5cf35hgzvnn",
+      "boss": "Jangbo",
+      "badge": "Jangbo Summoning Scroll",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5cf35hgzvnn.png",
+      "npc": "Soul Guide",
+      "npcLocation": "[layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Redmoon Mountain"
+    },
+    {
+      "id": "mxd5dh3exwa1zn",
+      "boss": "Main Quest",
+      "badge": "Incense Burner of Solace",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5dh3exwa1zn.png",
+      "npc": "Soul Guide",
+      "npcLocation": "[layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Redmoon Mountain"
+    },
+    {
+      "id": "mxd5gmqsc9tv3x",
+      "boss": "Bullface Fiend King",
+      "badge": "Bullface Fiend King Scroll of Demon Summoning",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5gmqsc9tv3x.png",
+      "npc": "Soul Guide",
+      "npcLocation": "[layer 3 World 2] Seocheon Trading Post",
+      "summonLocation": "[Layer 3 World 2] Bullface Fiend King"
+    },
+    {
+      "id": "mxd5jhk151oxgu",
+      "boss": "Nefariox Thunderclap Zenith",
+      "badge": "Thunderclap Zenith Summoning Scroll",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5jhk151oxgu.png",
+      "npc": "Dang Po",
+      "npcLocation": "[Layer 3 World 4] Sabuk Town",
+      "summonLocation": "[Layer 3 World 4] Bladehaven 1F"
+    },
+    {
+      "id": "mxd5m96981orqb",
+      "boss": "Nefariox Divine Draconic Zenith",
+      "badge": "Contaminated Blood",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5m96981orqb.png",
+      "npc": "Karungka",
+      "npcLocation": "[Layer 3 World 4] Bladehaven 2F",
+      "summonLocation": "[Layer 3 World 4] Bladehaven 2F"
+    },
+    {
+      "id": "mxd5oiidzbxa5y",
+      "boss": "Nefariox Adamant Zenith",
+      "badge": "Golden Treasure",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5oiidzbxa5y.png",
+      "npc": "Dang Po",
+      "npcLocation": "[Layer 3 World 4] Sabuk Town",
+      "summonLocation": "[Layer 3 World 4] Sabuk Town"
+    },
+    {
+      "id": "mxd5qnxjvym7eq",
+      "boss": "Dark Blood Monk",
+      "badge": "Dark Blood Monk Scroll of Demon Summoning",
+      "badgeImage": "https://raw.githubusercontent.com/fsocietyshinjuu/Mir4-Local/main/data/assets/badges/mxd5qnxjvym7eq.png",
+      "npc": "Buman",
+      "npcLocation": "Mirage Ship",
+      "summonLocation": "[Layer 3 World 4] Dark Blood Monk"
     }
   ],
   "mystery": [],
