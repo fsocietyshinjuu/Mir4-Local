@@ -33,7 +33,7 @@
 | ⏱️ **Live countdowns** | See exactly when each boss spawns next, in your own time zone. |
 | 🟠🟢 **Spawning and spawned highlights** | Bosses about to spawn glow orange, bosses that just spawned glow green. |
 | 🔔 **Toasts and sounds** | A small card in the corner (never stealing focus) plus a chime before, at, and after a spawn. |
-| 🏠 **Home dashboard** | What is spawning soon, what is live, upcoming world bosses and events, your daily, weekly and monthly progress, and a top-right profile menu for switching characters. |
+| 🏠 **Home dashboard** | What is spawning soon, what is live, upcoming world bosses, events and your personal schedules, your daily, weekly and monthly progress, quick links to Guides, Community, your boss schedule and announcements, and a top-right profile menu for switching characters. |
 | 🐉 **World Boss** | Weekly world boss schedules with boss, map, area, location and spawn times, ordered live-first with a single current or next occurrence. |
 | 🗓️ **My boss schedule** | Add your own World Boss location, day and time for each character, with edit/delete actions and the same reminders as published bosses. |
 | 🎪 **Events** | Event schedules with multiple maps, areas and locations, including limited-time windows such as `Wed 21:30–22:30` that show **Live now** with an end time. |

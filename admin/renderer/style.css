@@ -232,6 +232,7 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .dash-public-row:last-child { border-bottom: 0; }
 .dash-public-row .name { font-weight: 600; }
 .dash-public-row .meta { margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+#dash-upcoming-sub { margin-left: 10px; font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .dash-public-row .btn { flex: none; }
 .dash-actions { justify-content: flex-start; }
 .sched-editor { display: grid; gap: 8px; }

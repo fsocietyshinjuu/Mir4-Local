@@ -260,7 +260,7 @@ const DAY_CODES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dayIndex = (d) => (DAY_CODES.includes(d) ? DAY_CODES.indexOf(d) : Number(d));
 const dayName = (d) => (d === '*' || d === 'Daily'
   ? t('sc.daily')
-  : new Intl.DateTimeFormat(i18n.lang, { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 7 + dayIndex(d)))));
+  : new Intl.DateTimeFormat(i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + dayIndex(d)))));
 function parseClock(s) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
   if (!m) return null;
@@ -750,12 +750,13 @@ function eventOccurrence(event, now, off) {
 function renderUpcoming() {
   const now = Date.now(), off = zoneOffset();
   const items = [];
-  const add = (kind, name, schedule, place) => {
+  const add = (kind, name, schedule, place, where) => {
     const status = scheduleStatus(schedule, off, now);
     if (!status || (status.state !== 'live' && status.state !== 'soon')) return;
-    items.push({ kind, name, where: occurrenceWhere(place), schedule, at: status.at, state: status.state });
+    items.push({ kind, name, where: where != null ? where : occurrenceWhere(place), schedule, at: status.at, state: status.state });
   };
   for (const b of worldBosses) add(t('nav.worldBoss'), trText(b, 'name', b.name), b.schedule, b);
+  for (const b of customWorldBosses()) add(t('wb.mine'), b.location || '—', customWbSchedule(b), null, customWbWhen(b));
   for (const e of events) {
     const occurrence = eventOccurrence(e, now, off);
     add(t('nav.events'), trText(e, 'name', e.name), occurrence.schedule, occurrence.place);
@@ -821,6 +822,25 @@ function renderHome() {
     ? (allDone ? t('h.nextAllDone') : favorites ? t('h.nextFavs') : t('h.nextAll')) : '';
   renderUpcoming();
 
+  const quick = $('#home-quick');
+  if (quick) {
+    quick.setAttribute('role', 'group');
+    quick.setAttribute('aria-label', t('h.quick'));
+    const links = [
+      h('button', { type: 'button', class: 'btn', onclick: () => showView('guides') },
+        icon('book'), h('span', {}, t('nav.guides'))),
+      h('button', { type: 'button', class: 'btn', onclick: () => showView('community') },
+        icon('target'), h('span', {}, t('nav.community'))),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => openWbDialog(null) },
+        icon('plus'), h('span', {}, t('wb.add'))),
+    ];
+    if (announcements.some((a) => a && a.active !== false && a.title)) {
+      links.push(h('button', { type: 'button', class: 'btn', onclick: () => showAnnouncements(true) },
+        icon('bell'), h('span', {}, t('an.title'))));
+    }
+    quick.replaceChildren(...links);
+  }
+
   tick();
 }
 
@@ -850,13 +870,21 @@ function customWbSchedule(item) {
   return [{ days: [Number.isInteger(day) && day >= 0 && day <= 6 ? day : '*'], times: [item.time].filter(Boolean) }];
 }
 
+function customWbWhen(item) {
+  const n = item.day === '*' || item.day === '' || item.day == null ? null : Number(item.day);
+  const day = n != null && n >= 0 && n <= 6
+    ? new Intl.DateTimeFormat(i18n.lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + n)))
+    : t('wb.everyDay');
+  return [day, item.time].filter(Boolean).join(' · ');
+}
+
 let editingWbId = null;
 function fillWbDayOptions() {
   const sel = $('#wb-day');
   if (!sel) return;
   sel.replaceChildren(
     h('option', { value: '*' }, t('wb.everyDay')),
-    ...DAY_CODES.map((code, i) => h('option', { value: String(i) }, new Intl.DateTimeFormat(i18n.lang, { weekday: 'long' }).format(new Date(Date.UTC(2024, 0, 7 + i)))))
+    ...DAY_CODES.map((code, i) => h('option', { value: String(i) }, new Intl.DateTimeFormat(i18n.lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + i)))))
   );
 }
 function openWbDialog(rec) {
@@ -891,6 +919,7 @@ function saveWbForm(e) {
   saveState();
   closeWbDialog();
   renderWorldBoss();
+  if (!$('#view-home').hidden) renderHome();
   tick();
 }
 function deleteCustomWb(id) {
@@ -901,6 +930,7 @@ function deleteCustomWb(id) {
   list.splice(i, 1);
   saveState();
   renderWorldBoss();
+  if (!$('#view-home').hidden) renderHome();
   tick();
 }
 

@@ -9,13 +9,13 @@ Guides, community results, announcements and personal boss schedules — plus sh
 - **📣 Announcements** — the admin app can write a title and message, translate it into the other 11 languages, preview it, toggle visibility and publish it with the rest of the data. The public app shows active announcements in a translated modal once per announcement.
 - **🗓️ Your own World Boss schedule** — add a personal location, day and time for each character, with edit and delete actions. Personal schedules appear next to published bosses and use the same reminder settings.
 - **🎪 Limited-time event windows** — schedules can include an end time such as `Wed 21:30–22:30`. While the window is open the countdown shows **Live now** with the end time, and windows crossing midnight roll over correctly.
-- **🏠 A cleaner Home** — the character card is replaced by a top-right profile menu. Home starts showing bosses and events 10 minutes before they occur and keeps them visible while live.
+- **🏠 A cleaner Home** — the character card is replaced by a top-right profile menu. Home starts showing bosses and events 10 minutes before they occur and keeps them visible while live, and a quick-links row opens Guides, Community, your personal boss schedule and active announcements.
 - **🐉 One current or next occurrence** — World Boss and Events show a single live or upcoming entry with a Missions-style countdown, sorted live first, then soonest, with unscheduled entries last.
 
 ## 🛠️ Admin and polish
 
 - The admin app edits and validates limited-time windows, shows them in tables and on the dashboard, and previews badge images in-app.
-- The dashboard now covers announcements, guides and community results, links straight to announcement editing, and includes announcements in publish previews, backups and rollback counts.
+- The dashboard now covers announcements, guides, community results and live limited-time window coverage, notes that personal boss schedules stay local, links straight to announcement editing, and includes announcements in publish previews, backups and rollback counts.
 - Badge images are uploaded at their original PNG, JPEG or WebP resolution, and badge previews open in a modal sized to the image.
 - Community results scroll inside their panel instead of trapping the page, and only the Sabuk Clash list card keeps a panel title.
 - Smoother hover, row, dialog and popup transitions across the public app and Admin.

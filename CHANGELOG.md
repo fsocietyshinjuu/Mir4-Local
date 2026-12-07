@@ -21,7 +21,8 @@ All notable changes to Mir4Local. The newest version is first.
 - World Boss now lets you add a personal schedule (location, day and time — no boss name needed) saved per character, with edit/delete actions and reminders that follow the existing reminder settings.
 - Added **Announcements** to Admin: write a title and message, translate it into the other 11 languages, toggle public visibility and publish alongside the rest of the data.
 - The public app now shows active announcements in a modal once per announcement, with a translated title, dismiss button and multi-announcement list.
-- The Admin dashboard now shows announcements, guides and a community-results summary, counts every content section, links straight to announcement editing and includes announcements in publish previews, backups and rollback counts.
+- Public Home now has quick links to Guides, Community, your personal World Boss schedule and active announcements, and personal schedules appear in **Coming up** while live or starting soon.
+- The Admin dashboard now shows announcements, guides, a community-results summary and live limited-time window coverage, counts every content section, links straight to announcement editing and includes announcements in publish previews, backups and rollback counts.
 - Fixed a first-load refresh case where a cached 304 response could skip applying the published data and announcements.
 
 ## 1.1.0

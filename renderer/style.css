@@ -273,6 +273,7 @@ textarea[aria-hidden="true"] { position: fixed; left: -9999px; top: 0; }
 .home-extra { margin-top: 16px; }
 .home-extra .panel-head { border-bottom: 1px solid var(--line); }
 .home-extra .panel-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .quick-links .btn svg { width: 14px; height: 14px; }
 .celebrate { padding: 30px 16px; text-align: center; }
 .celebrate-title { font-size: 18px; font-weight: 750; color: var(--ok); }
@@ -495,6 +496,9 @@ dialog::backdrop { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px
 #view-home .quick-links { flex-wrap: nowrap; gap: 6px; }
 #view-home .quick-links .btn { flex: 1; min-width: 0; padding: 0 6px; font-size: 12px; }
 #view-home .quick-links .btn svg { width: 13px; height: 13px; }
+#view-home #home-quick { flex: none; margin-top: 10px; flex-wrap: wrap; }
+#view-home #home-quick .btn { flex: 0 1 auto; padding: 0 10px; }
+#view-home #home-quick .btn span { overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 1100px) {
   #view-home .panel-head .sub { display: none; }

@@ -1174,7 +1174,11 @@ function activeWindowAdmin(schedule, offsetMin, now = Date.now()) {
 let forumStats = null;
 let forumStatsAt = 0;
 let forumStatsBusy = false;
-const GUIDE_COUNT = 6;
+let dashWindowStats = { live: 0, total: 0 };
+
+function countLimitedWindows(schedule) {
+  return normalizeSchedule(schedule).filter((e) => e.endTime).length;
+}
 
 async function loadForumStats(force = false) {
   if (!window.admin.forumStats) return;
@@ -1191,8 +1195,14 @@ async function loadForumStats(force = false) {
 function paintDashboardPublic() {
   const box = $('#dash-public');
   if (!box) return;
-  const active = data.announcements.filter((a) => a.active !== false).length;
+  const row = (name, meta, action) => h('div', { class: 'dash-public-row' },
+    h('div', {}, h('div', { class: 'name' }, name), h('div', { class: 'meta' }, meta)),
+    action);
+  const activeList = data.announcements.filter((a) => a.active !== false);
+  const active = activeList.length;
   const total = data.announcements.length;
+  const latestTitle = activeList[0] && activeList[0].title ? String(activeList[0].title).slice(0, 60) : '';
+  const latest = latestTitle ? ` · Latest: ${latestTitle}` : '';
   let community = 'Loading community results…';
   if (forumStats) {
     if (forumStats.ok) {
@@ -1202,53 +1212,69 @@ function paintDashboardPublic() {
     } else community = forumStats.error || 'Community results are not available yet.';
   }
   box.replaceChildren(
-    h('div', { class: 'dash-public-row' },
-      h('div', {}, h('div', { class: 'name' }, 'Announcements'), h('div', { class: 'meta' }, `${active} active · ${total} total`)),
+    row('Announcements', `${active} active · ${total} total${latest}`,
       h('button', { type: 'button', class: 'btn small', onclick: () => showView('announcements') }, 'Manage')),
-    h('div', { class: 'dash-public-row' },
-      h('div', {}, h('div', { class: 'name' }, 'Guides'), h('div', { class: 'meta' }, `${GUIDE_COUNT} built-in articles · read-only`)),
+    row('Guides', 'Built-in articles · all 12 languages',
+      h('span', { class: 'pill' }, 'Read-only')),
+    row('Community results', community,
+      h('button', { type: 'button', class: 'btn small', onclick: () => loadForumStats(true) }, 'Refresh')),
+    row('Limited-time windows', `${dashWindowStats.live} live now · ${dashWindowStats.total} configured`,
       h('span', { class: 'pill' }, 'Public app')),
-    h('div', { class: 'dash-public-row' },
-      h('div', {}, h('div', { class: 'name' }, 'Community results'), h('div', { class: 'meta' }, community)),
-      h('button', { type: 'button', class: 'btn small', onclick: () => loadForumStats(true) }, 'Refresh')));
+    row('Personal boss schedules', 'Per character on each device · never published',
+      h('span', { class: 'pill' }, 'Local only')));
 }
 
 function renderDashboard() {
-  const activeAnnouncements = data.announcements.filter((a) => a.active !== false).length;
-  const cards = [
-    ['Missions', 'missions', 'missions'], ['World Bosses', 'worldBosses', 'worldboss'],
-    ['Events', 'events', 'events'], ['Crafting recipes', 'crafting', 'crafting'], ['Mysteries', 'mystery', 'mystery'],
-    ['Announcements', 'announcements', 'announcements', `${activeAnnouncements} active`],
-  ];
-  $('#dash-cards').replaceChildren(...cards.map(([label, key, view, note]) => h('button', { type: 'button', class: 'dash-card', onclick: () => showView(view) },
-    h('span', { class: 'num' }, String(data[key].length)), h('span', { class: 'lab' }, note ? `${label} · ${note}` : label))),
-    h('button', { type: 'button', class: `dash-card ${dirty ? 'dirty' : ''}`, onclick: () => showView('publish') },
-      h('span', { class: 'num' }, dirty ? '!' : '✓'), h('span', { class: 'lab' }, dirty ? 'Unpublished changes' : 'All changes published')));
-  $('#dash-status').textContent = data.updatedAt
-    ? `Last published ${new Date(data.updatedAt).toLocaleString()} · Spawn times ${offsetLabel(data.utcOffset)}`
-    : `Not published yet · Spawn times ${offsetLabel(data.utcOffset)}`;
-
   const now = Date.now(), off = localOffset(), items = [];
+  let liveWindows = 0, limitedWindows = 0;
+
   data.worldBosses.forEach((b) => {
+    limitedWindows += countLimitedWindows(b.schedule);
     const detail = [b.map, b.area].filter(Boolean).join(' · ');
     const active = activeWindowAdmin(b.schedule, off, now);
-    if (active) items.push({ kind: 'World Boss', label: b.name, detail, at: active.start, live: true, end: active.end });
-    else {
+    if (active) {
+      liveWindows++;
+      items.push({ kind: 'World Boss', label: b.name, detail, at: active.start, live: true, end: active.end });
+    } else {
       const at = nextScheduleAdmin(b.schedule, off, now);
       if (isFinite(at)) items.push({ kind: 'World Boss', label: b.name, detail, at });
     }
   });
   data.events.forEach((e) => {
     const schedule = collectEventSchedule(e);
+    limitedWindows += countLimitedWindows(schedule);
     const detail = (e.areas || [])[0]?.area || e.area || '';
     const active = activeWindowAdmin(schedule, off, now);
-    if (active) items.push({ kind: 'Event', label: e.name, detail, at: active.start, live: true, end: active.end });
-    else {
+    if (active) {
+      liveWindows++;
+      items.push({ kind: 'Event', label: e.name, detail, at: active.start, live: true, end: active.end });
+    } else {
       const at = nextScheduleAdmin(schedule, off, now);
       if (isFinite(at)) items.push({ kind: 'Event', label: e.name, detail, at });
     }
   });
+  dashWindowStats = { live: liveWindows, total: limitedWindows };
+
+  const activeAnnouncements = data.announcements.filter((a) => a.active !== false).length;
+  const cards = [
+    { label: 'Missions', value: data.missions.length, view: 'missions' },
+    { label: 'World Bosses', value: data.worldBosses.length, view: 'worldboss' },
+    { label: 'Events', value: data.events.length, view: 'events' },
+    { label: 'Crafting recipes', value: data.crafting.length, view: 'crafting' },
+    { label: 'Mysteries', value: data.mystery.length, view: 'mystery' },
+    { label: 'Announcements', value: data.announcements.length, view: 'announcements', note: `${activeAnnouncements} active` },
+    { label: 'Live windows', value: liveWindows, view: 'events', note: `${limitedWindows} configured` },
+  ];
+  $('#dash-cards').replaceChildren(...cards.map(({ label, value, view, note }) => h('button', { type: 'button', class: 'dash-card', onclick: () => showView(view) },
+    h('span', { class: 'num' }, String(value)), h('span', { class: 'lab' }, note ? `${label} · ${note}` : label))),
+    h('button', { type: 'button', class: `dash-card ${dirty ? 'dirty' : ''}`, onclick: () => showView('publish') },
+      h('span', { class: 'num' }, dirty ? '!' : '✓'), h('span', { class: 'lab' }, dirty ? 'Unpublished changes' : 'All changes published')));
+  $('#dash-status').textContent = data.updatedAt
+    ? `Last published ${new Date(data.updatedAt).toLocaleString()} · Spawn times ${offsetLabel(data.utcOffset)}`
+    : `Not published yet · Spawn times ${offsetLabel(data.utcOffset)}`;
+
   items.sort((a, b) => a.at - b.at);
+  $('#dash-upcoming-sub').textContent = `${liveWindows} live now · ${limitedWindows} limited windows`;
   $('#dash-upcoming').replaceChildren(...(items.length ? items.slice(0, 8).map((i) => h('div', { class: 'dash-row' },
     h('div', {}, h('div', { class: 'name' }, i.label), h('div', { class: 'meta' }, i.kind, i.detail ? ` · ${i.detail}` : '')),
     h('span', { class: 'sched', title: i.live ? `Ends ${new Date(i.end).toLocaleTimeString()}` : '' },
